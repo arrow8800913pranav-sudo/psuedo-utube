@@ -1,8 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Auth } from './auth';
 
@@ -27,12 +24,39 @@ describe('Auth', () => {
 
     service.login(credentials).subscribe();
 
-    const request = httpTestingController.expectOne(
-      'http://localhost:8000/api/v1/users/login',
-    );
+    const request = httpTestingController.expectOne('http://localhost:8000/api/v1/users/login');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual(credentials);
+    request.flush({
+      data: {
+        user: {
+          _id: 'user-id',
+          username: 'example',
+          email: 'user@example.com',
+          fullname: 'Example User',
+          avatar: { url: 'https://example.com/avatar.png' },
+        },
+        accessToken: 'access-token',
+        refreshToken: 'refresh-token',
+      },
+    });
+  });
+
+  it('clears the current user after logging out', () => {
+    service.currentUser.set({
+      _id: 'user-id',
+      username: 'example',
+      email: 'user@example.com',
+      fullname: 'Example User',
+      avatar: { url: 'https://example.com/avatar.png' },
+    });
+
+    service.logout().subscribe();
+
+    const request = httpTestingController.expectOne('http://localhost:8000/api/v1/users/logout');
+    expect(request.request.method).toBe('POST');
     request.flush({});
+    expect(service.currentUser()).toBeNull();
   });
 
   it('sends registration fields and files as multipart form data', () => {
@@ -50,9 +74,7 @@ describe('Auth', () => {
       })
       .subscribe();
 
-    const request = httpTestingController.expectOne(
-      'http://localhost:8000/api/v1/users/register',
-    );
+    const request = httpTestingController.expectOne('http://localhost:8000/api/v1/users/register');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toBeInstanceOf(FormData);
     expect(request.request.body.get('fullname')).toBe('Example User');

@@ -1,0 +1,22 @@
+<h2 mat-dialog-title>Upload video</h2>
+<mat-dialog-content>
+  <p>Select a video file to prepare it for upload.</p>
+  <label class="file-picker">
+    <span>Choose video</span>
+    <input
+      type="file"
+      accept="video/*"
+      aria-label="Choose a video file"
+      (change)="selectFile($event)"
+    />
+  </label>
+  @if (selectedFileName()) {
+    <p class="selected-file" aria-live="polite">{{ selectedFileName() }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Cancel</button>
+  <button mat-flat-button type="button" [disabled]="!selectedFileName()" (click)="close()">
+    Done
+  </button>
+</mat-dialog-actions>

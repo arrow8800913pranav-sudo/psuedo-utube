@@ -1,1 +1,94 @@
-<p>nav-bar works!</p>
+<mat-toolbar class="toolbar">
+  @if (currentUser()) {
+    <button
+      mat-icon-button
+      class="menu-toggle"
+      type="button"
+      [attr.aria-expanded]="isNavigationOpen()"
+      aria-label="Toggle navigation menu"
+      (click)="toggleNavigation()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+    </button>
+  }
+
+  <a class="brand" routerLink="/" aria-label="Psuedo-Utube home">
+    <svg class="brand-icon" viewBox="0 0 32 22" aria-hidden="true" focusable="false">
+      <rect width="32" height="22" rx="6" fill="currentColor" />
+      <path d="M13 6.5 22 11l-9 4.5z" fill="white" />
+    </svg>
+    <span class="brand-name">Psuedo-UTube</span>
+  </a>
+
+  @if (currentUser()) {
+    <form class="search-form" role="search" (submit)="search()">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+        <mat-label>Search</mat-label>
+        <input matInput type="search" [formControl]="searchControl" autocomplete="off" />
+      </mat-form-field>
+      <button mat-icon-button class="search-button" type="submit" aria-label="Search">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      </button>
+    </form>
+  }
+
+  <div class="toolbar-actions">
+    @if (currentUser()) {
+      <button
+        mat-stroked-button
+        class="upload-button"
+        type="button"
+        aria-label="Create or upload a video"
+        (click)="openUploadDialog()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+        <span>Create</span>
+      </button>
+    }
+
+    <button
+      mat-icon-button
+      class="profile-button"
+      type="button"
+      [matMenuTriggerFor]="profileMenu"
+      aria-label="Open account menu"
+    >
+      @if (currentUser(); as user) {
+        @if (user.avatar.url) {
+          <img class="avatar-image" [src]="user.avatar.url" alt="" />
+        } @else {
+          <span class="avatar-initial">{{ user.fullname.charAt(0) }}</span>
+        }
+      } @else {
+        <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+      }
+    </button>
+  </div>
+</mat-toolbar>
+
+<mat-menu #profileMenu="matMenu">
+  @if (currentUser()) {
+    <a mat-menu-item routerLink="/channel">
+      <span class="material-symbols-outlined" aria-hidden="true">person</span>
+      <span>My Channel</span>
+    </a>
+    <button mat-menu-item type="button" (click)="logout()">
+      <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+      <span>Logout</span>
+    </button>
+  } @else {
+    <a mat-menu-item routerLink="/login">
+      <span class="material-symbols-outlined" aria-hidden="true">login</span>
+      <span>Sign in</span>
+    </a>
+  }
+</mat-menu>
+
+@if (currentUser() && isNavigationOpen()) {
+  <nav class="navigation-panel" aria-label="Main navigation">
+    <a routerLink="/" (click)="isNavigationOpen.set(false)">Home</a>
+    @if (currentUser()) {
+      <a routerLink="/channel" (click)="isNavigationOpen.set(false)">My Channel</a>
+    }
+  </nav>
+}
