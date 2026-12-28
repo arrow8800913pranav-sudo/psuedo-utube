@@ -1,12 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 @Service()
 export class Auth {
   private readonly http = inject(HttpClient);
 
-  private readonly usersApiUrl = 'http://localhost:8000/api/v1/users';
+  private readonly usersApiUrl = `${environment.LOCAL_BE_URL}/users`;
 
   login(credentials: LoginCredentials): Observable<ApiResponse<LoginData>> {
     return this.http.post<ApiResponse<LoginData>>(
@@ -15,18 +16,7 @@ export class Auth {
     );
   }
 
-  register(details: RegistrationDetails): Observable<ApiResponse<RegisteredUser>> {
-    const formData = new FormData();
-    formData.append('fullname', details.fullname);
-    formData.append('email', details.email);
-    formData.append('password', details.password);
-    formData.append('username', details.username);
-    formData.append('avatar', details.avatar);
-
-    if (details.coverImage) {
-      formData.append('coverImage', details.coverImage);
-    }
-
+  register(details: RegistrationDetails, formData: any): Observable<ApiResponse<RegisteredUser>> {
     return this.http.post<ApiResponse<RegisteredUser>>(
       `${this.usersApiUrl}/register`,
       formData,
