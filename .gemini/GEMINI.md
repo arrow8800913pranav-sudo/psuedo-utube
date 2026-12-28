@@ -55,3 +55,9 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Use the `providedIn: 'root'` option for singleton services
 - Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+)
 - Use the `inject()` function instead of constructor injection
+
+# Angular 22 + Angular Material Project Rules
+- Use Reactive Forms (`ReactiveFormsModule`) with strong typing.
+- Organize code in a folders-by-feature architecture (`src/app/core/`, `src/app/shared/`, `src/app/features/...`). Place feature-specific TypeScript interfaces inside each feature folder and truly global models (like API response wrappers and User) in `src/app/core/models/`.
+- Use Angular Material components (`MatToolbarModule`, `MatSidenavModule`, `MatButtonModule`, `MatIconModule`, `MatCardModule`, `MatFormFieldModule`, `MatInputModule`, `MatTabsModule`, `MatMenuModule`, `MatDialogModule`, `MatProgressBarModule`, `MatSnackBarModule`, `MatChipsModule`, `MatTableModule`, `MatPaginatorModule`) for all UI elements.
+- Do not install extra CSS frameworks; use Angular Material theming and clean component SCSS.

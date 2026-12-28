@@ -1,0 +1,63 @@
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Auth } from './auth';
+
+describe('Auth', () => {
+  let service: Auth;
+  let httpTestingController: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(Auth);
+    httpTestingController = TestBed.inject(HttpTestingController);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  it('posts login credentials to the users login endpoint', () => {
+    const credentials = { email: 'user@example.com', password: 'password' };
+
+    service.login(credentials).subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/users/login',
+    );
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(credentials);
+    request.flush({});
+  });
+
+  it('sends registration fields and files as multipart form data', () => {
+    const avatar = new File(['avatar'], 'avatar.png', { type: 'image/png' });
+    const coverImage = new File(['cover'], 'cover.png', { type: 'image/png' });
+
+    service
+      .register({
+        fullname: 'Example User',
+        email: 'user@example.com',
+        password: 'password',
+        username: 'example',
+        avatar,
+        coverImage,
+      })
+      .subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/users/register',
+    );
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeInstanceOf(FormData);
+    expect(request.request.body.get('fullname')).toBe('Example User');
+    expect(request.request.body.get('avatar')).toBe(avatar);
+    expect(request.request.body.get('coverImage')).toBe(coverImage);
+    request.flush({});
+  });
+});
