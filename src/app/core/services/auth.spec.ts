@@ -59,6 +59,36 @@ describe('Auth', () => {
     expect(service.currentUser()).toBeNull();
   });
 
+  it('loads the current user from the secured endpoint', () => {
+    service.getCurrentUser().subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/users/current-user',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      data: {
+        _id: 'user-id',
+        username: 'example',
+        email: 'user@example.com',
+        fullname: 'Example User',
+        avatar: { url: 'https://example.com/avatar.png' },
+      },
+    });
+    expect(service.currentUser()?.username).toBe('example');
+  });
+
+  it('posts to the refresh-token endpoint without triggering renewal recursively', () => {
+    service.renewSession().subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/users/refresh-token',
+    );
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({});
+    request.flush({ data: { accessToken: 'new-access', refreshToken: 'new-refresh' } });
+  });
+
   it('sends registration fields and files as multipart form data', () => {
     const avatar = new File(['avatar'], 'avatar.png', { type: 'image/png' });
     const coverImage = new File(['cover'], 'cover.png', { type: 'image/png' });

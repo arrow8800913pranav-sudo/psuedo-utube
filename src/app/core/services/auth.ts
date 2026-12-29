@@ -1,10 +1,11 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import type { ApiResponse } from '../models/api-response.model';
 import type { LoginCredentials, LoginData, RegistrationDetails } from '../models/auth.model';
 import type { RegisteredUser } from '../models/user.model';
+import { SKIP_SESSION_RENEWAL } from '../interceptors/session-renewal-context';
 
 @Service()
 export class Auth {
@@ -18,6 +19,20 @@ export class Auth {
     return this.http
       .post<ApiResponse<LoginData>>(`${this.usersApiUrl}/login`, credentials)
       .pipe(tap((response) => this.currentUser.set(response.data.user)));
+  }
+
+  getCurrentUser(): Observable<ApiResponse<RegisteredUser>> {
+    return this.http
+      .get<ApiResponse<RegisteredUser>>(`${this.usersApiUrl}/current-user`)
+      .pipe(tap((response) => this.currentUser.set(response.data)));
+  }
+
+  renewSession(): Observable<ApiResponse<Pick<LoginData, 'accessToken' | 'refreshToken'>>> {
+    return this.http.post<ApiResponse<Pick<LoginData, 'accessToken' | 'refreshToken'>>>(
+      `${this.usersApiUrl}/refresh-token`,
+      {},
+      { context: new HttpContext().set(SKIP_SESSION_RENEWAL, true) },
+    );
   }
 
   register(details: RegistrationDetails): Observable<ApiResponse<RegisteredUser>> {

@@ -1,0 +1,16 @@
+<h2 mat-dialog-title>Keep watching?</h2>
+<mat-dialog-content>
+  <p>Your session has expired. Renew it to continue where you left off.</p>
+  <p class="time-remaining" role="timer" aria-live="off">
+    You’ll be signed out in {{ remainingSeconds() }} seconds.
+  </p>
+  @if (renewalError()) {
+    <p class="renewal-error" role="alert">{{ renewalError() }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [disabled]="renewing()" (click)="cancel()">Cancel</button>
+  <button mat-flat-button type="button" [disabled]="renewing()" (click)="renew()">
+    {{ renewing() ? 'Renewing…' : 'Renew session' }}
+  </button>
+</mat-dialog-actions>
