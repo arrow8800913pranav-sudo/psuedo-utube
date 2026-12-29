@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { SKIP_SESSION_RENEWAL } from '../interceptors/session-renewal-context';
 import { Auth } from './auth';
 
 describe('Auth', () => {
@@ -66,6 +67,7 @@ describe('Auth', () => {
       'http://localhost:8000/api/v1/users/current-user',
     );
     expect(request.request.method).toBe('GET');
+    expect(request.request.context.get(SKIP_SESSION_RENEWAL)).toBe(true);
     request.flush({
       data: {
         _id: 'user-id',
@@ -111,19 +113,17 @@ describe('Auth', () => {
   });
 
   it('sends registration fields and files as multipart form data', () => {
+    const formData = new FormData();
     const avatar = new File(['avatar'], 'avatar.png', { type: 'image/png' });
     const coverImage = new File(['cover'], 'cover.png', { type: 'image/png' });
+    formData.append('fullname', 'Example User');
+    formData.append('email', 'user@example.com');
+    formData.append('password', 'password');
+    formData.append('username', 'example');
+    formData.append('avatar', avatar);
+    formData.append('coverImage', coverImage);
 
-    service
-      .register({
-        fullname: 'Example User',
-        email: 'user@example.com',
-        password: 'password',
-        username: 'example',
-        avatar,
-        coverImage,
-      })
-      .subscribe();
+    service.register(formData).subscribe();
 
     const request = httpTestingController.expectOne('http://localhost:8000/api/v1/users/register');
     expect(request.request.method).toBe('POST');

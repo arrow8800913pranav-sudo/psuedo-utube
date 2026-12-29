@@ -3,7 +3,7 @@ import { inject, Service, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import type { ApiResponse } from '../models/api-response.model';
-import type { LoginCredentials, LoginData, RegistrationDetails } from '../models/auth.model';
+import type { LoginCredentials, LoginData } from '../models/auth.model';
 import type { RegisteredUser } from '../models/user.model';
 import { SKIP_SESSION_RENEWAL } from '../interceptors/session-renewal-context';
 
@@ -23,7 +23,9 @@ export class Auth {
 
   getCurrentUser(): Observable<ApiResponse<RegisteredUser>> {
     return this.http
-      .get<ApiResponse<RegisteredUser>>(`${this.usersApiUrl}/current-user`)
+      .get<ApiResponse<RegisteredUser>>(`${this.usersApiUrl}/current-user`, {
+        context: new HttpContext().set(SKIP_SESSION_RENEWAL, true),
+      })
       .pipe(tap((response) => this.currentUser.set(response.data)));
   }
 
@@ -48,17 +50,7 @@ export class Auth {
     );
   }
 
-  register(details: RegistrationDetails): Observable<ApiResponse<RegisteredUser>> {
-    const formData = new FormData();
-    formData.append('fullname', details.fullname);
-    formData.append('email', details.email);
-    formData.append('password', details.password);
-    formData.append('username', details.username);
-    formData.append('avatar', details.avatar);
-    if (details.coverImage) {
-      formData.append('coverImage', details.coverImage);
-    }
-
+  register(formData: FormData): Observable<ApiResponse<RegisteredUser>> {
     return this.http.post<ApiResponse<RegisteredUser>>(`${this.usersApiUrl}/register`, formData);
   }
 

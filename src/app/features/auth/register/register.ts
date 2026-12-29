@@ -54,16 +54,20 @@ export class Register {
     this.registering.set(true);
     this.registrationError.set('');
     const { fullname, username, email, password } = this.registerForm.getRawValue();
+    const formData = new FormData();
+    formData.append('fullname', fullname.trim());
+    formData.append('username', username.trim());
+    formData.append('email', email.trim());
+    formData.append('password', password);
+    formData.append('avatar', avatar);
+
+    const coverImage = this.coverImageFile();
+    if (coverImage) {
+      formData.append('coverImage', coverImage);
+    }
 
     this.auth
-      .register({
-        fullname: fullname.trim(),
-        username: username.trim(),
-        email: email.trim(),
-        password,
-        avatar,
-        coverImage: this.coverImageFile() ?? undefined,
-      })
+      .register(formData)
       .subscribe({
         next: () => {
           this.registering.set(false);

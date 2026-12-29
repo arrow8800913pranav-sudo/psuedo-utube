@@ -80,6 +80,9 @@ describe('Register', () => {
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toBeInstanceOf(FormData);
     expect(request.request.body.get('fullname')).toBe(values.fullname);
+    expect(request.request.body.get('username')).toBe(values.username);
+    expect(request.request.body.get('email')).toBe(values.email);
+    expect(request.request.body.get('password')).toBe(values.password);
     expect(request.request.body.get('avatar')).toBe(avatar);
 
     request.flush({
