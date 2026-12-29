@@ -1,0 +1,38 @@
+.app-toast {
+  overflow: hidden;
+  --mat-snack-bar-container-color: transparent;
+  --mat-snack-bar-supporting-text-color: #f7f9ff;
+  --mat-snack-bar-button-color: #d7ddff;
+}
+
+.app-toast .mdc-snackbar__surface {
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-left: 4px solid #91a0ff;
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at 100% 0, rgb(105 112 211 / 28%), transparent 58%),
+    linear-gradient(135deg, #172333, #202d43);
+  box-shadow: 0 1rem 2.5rem rgb(15 23 42 / 28%);
+}
+
+.app-toast .mdc-snackbar__label {
+  padding-block: 1rem;
+  font-weight: 600;
+}
+
+.app-toast .mat-mdc-snack-bar-action {
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.app-toast-success .mdc-snackbar__surface {
+  border-left-color: #5ee0ae;
+}
+
+.app-toast-error .mdc-snackbar__surface {
+  border-left-color: #ff7b83;
+  background:
+    radial-gradient(ellipse at 100% 0, rgb(210 87 108 / 27%), transparent 58%),
+    linear-gradient(135deg, #241f2b, #352632);
+}
