@@ -76,4 +76,22 @@ describe('authInterceptor', () => {
     expect(renewalRequests).toBe(0);
     expect(receivedError).toBeTruthy();
   });
+
+  it('does not renew sessions for reset-password failures', () => {
+    let receivedError: unknown;
+    TestBed.inject(HttpClient)
+      .post('/api/v1/users/reset-password/raw-token', { password: 'new-password' })
+      .subscribe({
+        error: (error: unknown) => {
+          receivedError = error;
+        },
+      });
+
+    httpTestingController
+      .expectOne('/api/v1/users/reset-password/raw-token')
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+
+    expect(renewalRequests).toBe(0);
+    expect(receivedError).toBeTruthy();
+  });
 });

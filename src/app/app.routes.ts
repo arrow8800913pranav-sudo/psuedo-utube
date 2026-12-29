@@ -27,6 +27,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'reset-password/:token',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/auth/reset-password/reset-password').then(
+        (module) => module.ResetPassword,
+      ),
+  },
+  {
     path: 'home',
     canActivate: [authGuard],
     loadComponent: () =>

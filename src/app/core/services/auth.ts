@@ -35,6 +35,19 @@ export class Auth {
     );
   }
 
+  forgotPassword(email: string): Observable<ApiResponse<string>> {
+    return this.http.get<ApiResponse<string>>(
+      `${this.usersApiUrl}/forgot-password/${encodeURIComponent(email)}`,
+    );
+  }
+
+  resetPassword(rawToken: string, password: string): Observable<ApiResponse<unknown>> {
+    return this.http.post<ApiResponse<unknown>>(
+      `${this.usersApiUrl}/reset-password/${encodeURIComponent(rawToken)}`,
+      { password },
+    );
+  }
+
   register(details: RegistrationDetails): Observable<ApiResponse<RegisteredUser>> {
     const formData = new FormData();
     formData.append('fullname', details.fullname);

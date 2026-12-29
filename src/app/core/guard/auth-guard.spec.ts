@@ -51,6 +51,16 @@ describe('authGuard', () => {
     expect(currentUserRequests).toBe(0);
   });
 
+  it('allows the reset-password route without checking the session', () => {
+    const result = executeGuard(
+      {} as ActivatedRouteSnapshot,
+      { url: '/reset-password/raw-token' } as RouterStateSnapshot,
+    );
+
+    expect(result).toBe(true);
+    expect(currentUserRequests).toBe(0);
+  });
+
   it('checks the current user before allowing a protected route', async () => {
     const result = executeGuard(
       {} as ActivatedRouteSnapshot,

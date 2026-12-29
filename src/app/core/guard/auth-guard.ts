@@ -11,7 +11,8 @@ export const authGuard: CanActivateFn = (_route, state) => {
   if (
     requestedPath === 'login' ||
     requestedPath === 'register' ||
-    requestedPath === 'forgot-password'
+    requestedPath === 'forgot-password' ||
+    requestedPath === 'reset-password'
   ) {
     return true;
   }

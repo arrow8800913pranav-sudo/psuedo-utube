@@ -31,6 +31,7 @@ function isPublicAuthRequest(url: string): boolean {
   return (
     url.endsWith('/users/login') ||
     url.endsWith('/users/register') ||
-    url.includes('/users/forgot-password/')
+    url.includes('/users/forgot-password/') ||
+    url.includes('/users/reset-password/')
   );
 }

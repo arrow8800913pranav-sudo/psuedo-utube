@@ -89,6 +89,27 @@ describe('Auth', () => {
     request.flush({ data: { accessToken: 'new-access', refreshToken: 'new-refresh' } });
   });
 
+  it('requests a reset token for an encoded email address', () => {
+    service.forgotPassword('user+tag@example.com').subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/users/forgot-password/user%2Btag%40example.com',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({ data: 'raw-reset-token' });
+  });
+
+  it('posts a new password with the reset token', () => {
+    service.resetPassword('raw-reset-token', 'new-password').subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/users/reset-password/raw-reset-token',
+    );
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ password: 'new-password' });
+    request.flush({});
+  });
+
   it('sends registration fields and files as multipart form data', () => {
     const avatar = new File(['avatar'], 'avatar.png', { type: 'image/png' });
     const coverImage = new File(['cover'], 'cover.png', { type: 'image/png' });
