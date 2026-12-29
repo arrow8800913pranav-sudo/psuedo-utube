@@ -23,6 +23,11 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'home',
+    loadComponent: () =>
+      import('./features/videos/home-feed/home-feed').then((module) => module.HomeFeed),
+  },
+  {
     path: '**',
     redirectTo: 'login',
   },

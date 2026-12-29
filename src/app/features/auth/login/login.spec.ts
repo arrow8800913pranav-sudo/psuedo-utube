@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { Login } from './login';
 
 describe('Login', () => {
@@ -48,6 +48,7 @@ describe('Login', () => {
   });
 
   it('submits username credentials to the login endpoint and reports success', () => {
+    const navigation = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const identifier = fixture.nativeElement.querySelector('#identifier') as HTMLInputElement;
     const password = fixture.nativeElement.querySelector('#password') as HTMLInputElement;
     identifier.value = 'example';
@@ -74,6 +75,7 @@ describe('Login', () => {
     });
 
     expect(toastMessages).toEqual(['You’re signed in.']);
+    expect(navigation).toHaveBeenCalledWith('/home');
   });
 
   it('shows a useful message when credentials are rejected', () => {
@@ -86,10 +88,9 @@ describe('Login', () => {
 
     const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    httpTestingController.expectOne('http://localhost:8000/api/v1/users/login').flush(
-      { message: 'Password is incorrect' },
-      { status: 401, statusText: 'Unauthorized' },
-    );
+    httpTestingController
+      .expectOne('http://localhost:8000/api/v1/users/login')
+      .flush({ message: 'Password is incorrect' }, { status: 401, statusText: 'Unauthorized' });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain(

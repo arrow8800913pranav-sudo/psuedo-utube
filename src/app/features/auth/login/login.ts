@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Auth } from '../../../core/services/auth';
 
@@ -14,6 +14,7 @@ import { Auth } from '../../../core/services/auth';
 export class Login {
   private readonly formBuilder = inject(FormBuilder);
   private readonly auth = inject(Auth);
+  private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
 
   protected readonly passwordVisible = signal(false);
@@ -51,6 +52,7 @@ export class Login {
           verticalPosition: 'top',
           panelClass: ['app-toast', 'app-toast-success'],
         });
+        void this.router.navigateByUrl('/home');
       },
       error: (error: unknown) => {
         this.signingIn.set(false);

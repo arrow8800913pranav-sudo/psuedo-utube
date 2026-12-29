@@ -15,7 +15,10 @@ describe('HomeFeed', () => {
     await fixture.whenStable();
   });
 
-  it('should create', () => {
+  it('shows the temporary signed-in home feed', () => {
+    fixture.detectChanges();
     expect(component).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('Welcome to your home feed.');
+    expect(fixture.nativeElement.textContent).toContain('Your recommendations are coming soon.');
   });
 });
