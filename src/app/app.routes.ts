@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guard/auth-guard';
 
 export const routes: Routes = [
   {
@@ -8,15 +9,18 @@ export const routes: Routes = [
   },
   {
     path: 'login',
+    canActivate: [authGuard],
     loadComponent: () => import('./features/auth/login/login').then((module) => module.Login),
   },
   {
     path: 'register',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/auth/register/register').then((module) => module.Register),
   },
   {
     path: 'forgot-password',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/auth/forgot-password/forgot-password').then(
         (module) => module.ForgotPassword,
@@ -24,6 +28,7 @@ export const routes: Routes = [
   },
   {
     path: 'home',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/videos/home-feed/home-feed').then((module) => module.HomeFeed),
   },
