@@ -31,9 +31,31 @@ body {
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
+  letter-spacing: 0.01em;
 
   // Reset the user agent margin.
   margin: 0;
   height: 100%;
 }
 /* You can add global styles to this file, and also import other style files */
+
+.app-toast {
+  overflow: hidden;
+  border-radius: 0.9rem;
+  box-shadow: 0 1rem 2.5rem rgb(15 23 42 / 22%);
+  --mat-snack-bar-container-color: #172333;
+  --mat-snack-bar-supporting-text-color: #f7f9ff;
+  --mat-snack-bar-button-color: #c4ceff;
+}
+
+.app-toast .mdc-snackbar__surface {
+  border-radius: inherit;
+}
+
+.app-toast-error .mdc-snackbar__surface {
+  border-left: 4px solid #ff737b;
+}
+
+.app-toast-success .mdc-snackbar__surface {
+  border-left: 4px solid #54d49a;
+}

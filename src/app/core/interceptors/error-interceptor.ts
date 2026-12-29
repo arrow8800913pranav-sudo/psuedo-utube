@@ -9,7 +9,13 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error: unknown) => {
       if (error instanceof HttpErrorResponse) {
-        snackBar.open(getErrorMessage(error), 'Close', { duration: 5000 });
+        snackBar.open(getErrorMessage(error), 'Dismiss', {
+          duration: 5000,
+          horizontalPosition: 'end',
+          verticalPosition: 'top',
+          panelClass: ['app-toast', 'app-toast-error'],
+          politeness: 'assertive',
+        });
       }
 
       return throwError(() => error);
