@@ -1,1 +1,170 @@
-<p>register works!</p>
+<section class="auth-layout">
+  <div class="welcome-panel">
+    <a class="brand" routerLink="/login" aria-label="Psuedo-Utube home">
+      <svg viewBox="0 0 32 22" aria-hidden="true" focusable="false">
+        <rect width="32" height="22" rx="6" fill="currentColor" />
+        <path d="M13 6.5 22 11l-9 4.5z" fill="white" />
+      </svg>
+      <span>Psuedo-Utube</span>
+    </a>
+
+    <div class="welcome-copy">
+      <p class="eyebrow">Your next favorite thing starts here</p>
+      <h1>Make this<br />space yours.</h1>
+      <p class="welcome-description">
+        Create an account to find great videos, keep watching, and share what
+        you love.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="form-panel">
+    <section class="register-card" aria-labelledby="register-heading">
+      <div class="card-heading">
+        <p class="eyebrow">Join the community</p>
+        <h2 id="register-heading">Create your account</h2>
+        <p>Just a few details and you’re ready to go.</p>
+      </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+        <div class="form-field">
+          <label for="fullname">Full name</label>
+          <input
+            id="fullname"
+            type="text"
+            formControlName="fullname"
+            autocomplete="name"
+            placeholder="Your name"
+            [attr.aria-invalid]="registerForm.controls.fullname.invalid && registerForm.controls.fullname.touched"
+            [attr.aria-describedby]="registerForm.controls.fullname.invalid && registerForm.controls.fullname.touched ? 'fullname-error' : null"
+          />
+          @if (registerForm.controls.fullname.touched && registerForm.controls.fullname.hasError('required')) {
+            <span class="field-error" id="fullname-error">Enter your full name.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="username">Username</label>
+          <input
+            id="username"
+            type="text"
+            formControlName="username"
+            autocomplete="username"
+            autocapitalize="none"
+            placeholder="Choose a username"
+            [attr.aria-invalid]="registerForm.controls.username.invalid && registerForm.controls.username.touched"
+            [attr.aria-describedby]="registerForm.controls.username.invalid && registerForm.controls.username.touched ? 'username-error' : null"
+          />
+          @if (registerForm.controls.username.touched && registerForm.controls.username.hasError('required')) {
+            <span class="field-error" id="username-error">Choose a username.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email address</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            [attr.aria-invalid]="registerForm.controls.email.invalid && registerForm.controls.email.touched"
+            [attr.aria-describedby]="registerForm.controls.email.invalid && registerForm.controls.email.touched ? 'email-error' : null"
+          />
+          @if (registerForm.controls.email.touched && registerForm.controls.email.hasError('required')) {
+            <span class="field-error" id="email-error">Enter your email address.</span>
+          } @else if (registerForm.controls.email.touched && registerForm.controls.email.hasError('email')) {
+            <span class="field-error" id="email-error">Enter a valid email address.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password</label>
+          <div class="password-input">
+            <input
+              id="password"
+              [type]="passwordVisible() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="new-password"
+              placeholder="Create a password"
+              [attr.aria-invalid]="registerForm.controls.password.invalid && registerForm.controls.password.touched"
+              [attr.aria-describedby]="registerForm.controls.password.invalid && registerForm.controls.password.touched ? 'password-error' : null"
+            />
+            <button
+              class="password-toggle"
+              type="button"
+              [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+              (click)="togglePasswordVisibility()"
+            >
+              {{ passwordVisible() ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+          @if (registerForm.controls.password.touched && registerForm.controls.password.hasError('required')) {
+            <span class="field-error" id="password-error">Create a password.</span>
+          }
+        </div>
+
+        <div class="file-fields">
+          <div class="form-field">
+            <label for="avatar">Profile photo <span>(required)</span></label>
+            <input
+              class="file-input"
+              id="avatar"
+              type="file"
+              accept="image/*"
+              (change)="onAvatarChange($event)"
+              [attr.aria-invalid]="avatarTouched() && !avatarFile()"
+              [attr.aria-describedby]="avatarTouched() && !avatarFile() ? 'avatar-error' : null"
+            />
+            @if (avatarFile()) {
+              <span class="file-name">{{ avatarFile()?.name }}</span>
+            }
+            @if (avatarTouched() && !avatarFile()) {
+              <span class="field-error" id="avatar-error">Choose a profile photo.</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="coverImage">Cover photo <span>(optional)</span></label>
+            <input
+              class="file-input"
+              id="coverImage"
+              type="file"
+              accept="image/*"
+              (change)="onCoverImageChange($event)"
+            />
+            @if (coverImageFile()) {
+              <span class="file-name">{{ coverImageFile()?.name }}</span>
+            }
+          </div>
+        </div>
+
+        <button
+          class="submit-button"
+          type="submit"
+          [disabled]="registering() || registrationSucceeded()"
+        >
+          {{ registering() ? 'Creating account…' : 'Create account' }}
+          @if (!registering()) {
+            <span aria-hidden="true">&gt;</span>
+          }
+        </button>
+
+        @if (registrationSucceeded()) {
+          <p class="form-notice success-notice" role="status">
+            Your account is ready. <a routerLink="/login">Sign in</a> to continue.
+          </p>
+        } @else if (registrationError()) {
+          <p class="form-notice error-notice" role="alert">
+            {{ registrationError() }}
+          </p>
+        }
+      </form>
+
+      <p class="login-prompt">
+        Already have an account? <a routerLink="/login">Sign in</a>
+      </p>
+    </section>
+  </div>
+</section>
