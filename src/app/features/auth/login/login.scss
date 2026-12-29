@@ -1,7 +1,7 @@
 :host {
   display: block;
   min-height: calc(100dvh - 4rem);
-  color: #172333;
+  color: var(--app-text);
 }
 
 .auth-layout {
@@ -48,8 +48,8 @@
 
 .eyebrow {
   margin: 0 0 0.75rem;
-  color: #6d79e8;
-  font-size: 0.75rem;
+  color: var(--app-accent);
+  font-size: var(--app-font-small);
   font-weight: 750;
   text-transform: uppercase;
 }
@@ -67,7 +67,7 @@
 .welcome-description {
   margin: 1.3rem 0 0;
   color: #c0cce0;
-  font-size: 1.05rem;
+  font-size: var(--app-font-lead);
   line-height: 1.7;
 }
 
@@ -120,13 +120,13 @@
 
 .card-heading h2 {
   margin: 0;
-  font-size: 2rem;
+  font-size: var(--app-font-title);
 }
 
 .card-heading > p:last-child {
   margin: 0.5rem 0 0;
-  color: #687487;
-  font-size: 0.92rem;
+  color: var(--app-text-muted);
+  font-size: var(--app-font-body);
 }
 
 .form-field {
@@ -136,7 +136,7 @@
 }
 
 .form-field label {
-  font-size: 0.84rem;
+  font-size: var(--app-font-small);
   font-weight: 650;
 }
 
@@ -145,22 +145,24 @@
   width: 100%;
   min-height: 3rem;
   padding: 0.75rem 0.9rem;
-  border: 1px solid #dce1eb;
+  border: 1px solid var(--app-border);
   border-radius: 0.65rem;
   outline: none;
   background: #fff;
-  color: #172333;
+  color: var(--app-text);
   font: inherit;
-  font-size: 0.92rem;
+  font-size: var(--app-font-body);
 }
 
 .form-field input::placeholder {
-  color: #98a1b0;
+  color: var(--app-text-subtle);
 }
 
 .form-field input:focus-visible {
   border-color: #5869d8;
   box-shadow: 0 0 0 3px rgb(88 105 216 / 15%);
+  outline: 3px solid var(--app-focus);
+  outline-offset: 2px;
 }
 
 .form-field input[aria-invalid='true'] {
@@ -183,28 +185,28 @@
   transform: translateY(-50%);
   border: 0;
   background: transparent;
-  color: #5869d8;
+  color: var(--app-accent);
   cursor: pointer;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--app-font-small);
   font-weight: 650;
 }
 
 .field-error {
-  color: #b42318;
-  font-size: 0.78rem;
+  color: var(--app-error);
+  font-size: var(--app-font-small);
 }
 
 .form-links {
   display: flex;
   justify-content: flex-end;
   margin: -0.25rem 0 1.25rem;
-  font-size: 0.82rem;
+  font-size: var(--app-font-small);
 }
 
 .form-links a,
 .register-prompt a {
-  color: #4a5bc6;
+  color: var(--app-accent);
   font-weight: 650;
   text-decoration: none;
 }
@@ -223,7 +225,7 @@
   gap: 0.5rem;
   border: 0;
   border-radius: 0.65rem;
-  background: #4b5bc7;
+  background: var(--app-accent);
   color: #fff;
   cursor: pointer;
   font: inherit;
@@ -231,7 +233,7 @@
 }
 
 .submit-button:hover {
-  background: #3d4caf;
+  background: var(--app-accent-hover);
 }
 
 .submit-button:focus-visible,
@@ -239,22 +241,22 @@
 .form-links a:focus-visible,
 .register-prompt a:focus-visible,
 .brand:focus-visible {
-  outline: 3px solid #f4a261;
+  outline: 3px solid var(--app-focus);
   outline-offset: 3px;
 }
 
 .form-notice {
   margin: 0.9rem 0 0;
-  color: #586276;
-  font-size: 0.82rem;
+  color: var(--app-text-muted);
+  font-size: var(--app-font-small);
   line-height: 1.5;
   text-align: center;
 }
 
 .register-prompt {
   margin: 1.5rem 0 0;
-  color: #687487;
-  font-size: 0.84rem;
+  color: var(--app-text-muted);
+  font-size: var(--app-font-small);
   text-align: center;
 }
 
@@ -279,7 +281,7 @@
 
   .welcome-description {
     max-width: 21rem;
-    font-size: 0.92rem;
+    font-size: var(--app-font-body);
   }
 
   .video-art {

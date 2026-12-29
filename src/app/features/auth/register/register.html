@@ -1,9 +1,10 @@
 <section class="auth-layout">
   <div class="welcome-panel">
     <a class="brand" routerLink="/login" aria-label="Psuedo-Utube home">
-      <svg viewBox="0 0 32 22" aria-hidden="true" focusable="false">
-        <rect width="32" height="22" rx="6" fill="currentColor" />
-        <path d="M13 6.5 22 11l-9 4.5z" fill="white" />
+      <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <rect width="40" height="40" rx="12" fill="#172333" />
+        <circle cx="20" cy="20" r="12" fill="#ff6b62" />
+        <path d="M18 14v12l10-6z" fill="#fff" />
       </svg>
       <span>Psuedo-Utube</span>
     </a>
@@ -33,6 +34,7 @@
           <input
             id="fullname"
             type="text"
+            required
             formControlName="fullname"
             autocomplete="name"
             placeholder="Your name"
@@ -49,6 +51,7 @@
           <input
             id="username"
             type="text"
+            required
             formControlName="username"
             autocomplete="username"
             autocapitalize="none"
@@ -66,6 +69,7 @@
           <input
             id="email"
             type="email"
+            required
             formControlName="email"
             autocomplete="email"
             placeholder="you@example.com"
@@ -85,6 +89,7 @@
             <input
               id="password"
               [type]="passwordVisible() ? 'text' : 'password'"
+              required
               formControlName="password"
               autocomplete="new-password"
               placeholder="Create a password"
@@ -112,6 +117,7 @@
               class="file-input"
               id="avatar"
               type="file"
+              required
               accept="image/*"
               (change)="onAvatarChange($event)"
               [attr.aria-invalid]="avatarTouched() && !avatarFile()"

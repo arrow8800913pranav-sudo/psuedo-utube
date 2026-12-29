@@ -2,6 +2,21 @@
 
 html {
   height: 100%;
+  font-size: 100%;
+  --app-text: #172333;
+  --app-text-muted: #536174;
+  --app-text-subtle: #596579;
+  --app-accent: #3f4fae;
+  --app-accent-hover: #34439e;
+  --app-error: #b42318;
+  --app-success: #246b45;
+  --app-border: #737f90;
+  --app-focus: #9a4b00;
+  --app-font-small: 0.875rem;
+  --app-font-body: 1rem;
+  --app-font-lead: 1.125rem;
+  --app-font-title: 2rem;
+
   @include mat.theme(
     (
       color: (
@@ -19,6 +34,33 @@ body {
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
+  font-size: 1rem;
   margin: 0;
   height: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+:focus-visible {
+  outline: 3px solid var(--app-focus);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  transform: translateY(-200%);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--app-text);
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
 }

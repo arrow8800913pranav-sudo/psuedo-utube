@@ -20,8 +20,8 @@
 
 .eyebrow {
   margin: 0 0 1rem;
-  color: #5969d2;
-  font-size: 0.75rem;
+  color: var(--app-accent);
+  font-size: var(--app-font-small);
   font-weight: 750;
   text-transform: uppercase;
 }
@@ -29,7 +29,7 @@
 h1 {
   max-width: 13ch;
   margin: 0;
-  color: #172333;
+  color: var(--app-text);
   font-size: clamp(2.2rem, 7vw, 4.5rem);
   line-height: 1.08;
 }
@@ -37,8 +37,8 @@ h1 {
 .welcome-copy {
   max-width: 39rem;
   margin: 1.25rem 0 0;
-  color: #687487;
-  font-size: clamp(1rem, 2vw, 1.15rem);
+  color: var(--app-text-muted);
+  font-size: clamp(var(--app-font-body), 2vw, var(--app-font-lead));
   line-height: 1.7;
 }
 
@@ -51,8 +51,8 @@ h1 {
   border: 1px solid #e2e5fb;
   border-radius: 999px;
   background: #f3f4ff;
-  color: #414fae;
-  font-size: 0.9rem;
+  color: var(--app-accent);
+  font-size: var(--app-font-body);
   font-weight: 650;
 }
 

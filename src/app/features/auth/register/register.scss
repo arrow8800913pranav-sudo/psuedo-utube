@@ -1,7 +1,7 @@
 :host {
   display: block;
   min-height: calc(100dvh - 4rem);
-  color: #172333;
+  color: var(--app-text);
 }
 
 .auth-layout {
@@ -46,8 +46,8 @@
 
 .eyebrow {
   margin: 0 0 0.75rem;
-  color: #6d79e8;
-  font-size: 0.75rem;
+  color: var(--app-accent);
+  font-size: var(--app-font-small);
   font-weight: 750;
   text-transform: uppercase;
 }
@@ -65,7 +65,7 @@
 .welcome-description {
   margin: 1.3rem 0 0;
   color: #c0cce0;
-  font-size: 1.05rem;
+  font-size: var(--app-font-lead);
   line-height: 1.7;
 }
 
@@ -90,13 +90,13 @@
 
 .card-heading h2 {
   margin: 0;
-  font-size: 2rem;
+  font-size: var(--app-font-title);
 }
 
 .card-heading > p:last-child {
   margin: 0.5rem 0 0;
-  color: #687487;
-  font-size: 0.92rem;
+  color: var(--app-text-muted);
+  font-size: var(--app-font-body);
 }
 
 .form-field {
@@ -106,7 +106,7 @@
 }
 
 .form-field label {
-  font-size: 0.84rem;
+  font-size: var(--app-font-small);
   font-weight: 650;
 }
 
@@ -115,23 +115,25 @@
   width: 100%;
   min-height: 3rem;
   padding: 0.75rem 0.9rem;
-  border: 1px solid #dce1eb;
+  border: 1px solid var(--app-border);
   border-radius: 0.65rem;
   outline: none;
   background: #fff;
-  color: #172333;
+  color: var(--app-text);
   font: inherit;
-  font-size: 0.92rem;
+  font-size: var(--app-font-body);
 }
 
 .form-field input::placeholder {
-  color: #98a1b0;
+  color: var(--app-text-subtle);
 }
 
 .form-field input:focus-visible,
 .file-input:focus-visible {
   border-color: #5869d8;
   box-shadow: 0 0 0 3px rgb(88 105 216 / 15%);
+  outline: 3px solid var(--app-focus);
+  outline-offset: 2px;
 }
 
 .form-field input[aria-invalid='true'] {
@@ -154,10 +156,10 @@
   transform: translateY(-50%);
   border: 0;
   background: transparent;
-  color: #5869d8;
+  color: var(--app-accent);
   cursor: pointer;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--app-font-small);
   font-weight: 650;
 }
 
@@ -172,24 +174,24 @@
   width: 100%;
   min-height: 3rem;
   padding: 0.45rem;
-  border: 1px solid #dce1eb;
+  border: 1px solid var(--app-border);
   border-radius: 0.65rem;
   background: #fff;
-  color: #586276;
+  color: var(--app-text-muted);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--app-font-small);
 }
 
 .file-name {
   overflow: hidden;
-  font-size: 0.75rem;
+  font-size: var(--app-font-small);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .field-error {
-  color: #b42318;
-  font-size: 0.78rem;
+  color: var(--app-error);
+  font-size: var(--app-font-small);
 }
 
 .submit-button {
@@ -202,7 +204,7 @@
   margin-top: 0.25rem;
   border: 0;
   border-radius: 0.65rem;
-  background: #4b5bc7;
+  background: var(--app-accent);
   color: #fff;
   cursor: pointer;
   font: inherit;
@@ -210,7 +212,7 @@
 }
 
 .submit-button:hover:not(:disabled) {
-  background: #3d4caf;
+  background: var(--app-accent-hover);
 }
 
 .submit-button:disabled {
@@ -223,39 +225,39 @@
 .brand:focus-visible,
 .login-prompt a:focus-visible,
 .success-notice a:focus-visible {
-  outline: 3px solid #f4a261;
+  outline: 3px solid var(--app-focus);
   outline-offset: 3px;
 }
 
 .form-notice {
   margin: 0.9rem 0 0;
-  font-size: 0.82rem;
+  font-size: var(--app-font-small);
   line-height: 1.5;
   text-align: center;
 }
 
 .success-notice {
-  color: #246b45;
+  color: var(--app-success);
 }
 
 .error-notice {
-  color: #b42318;
+  color: var(--app-error);
 }
 
 .success-notice a {
-  color: #246b45;
+  color: var(--app-success);
   font-weight: 650;
 }
 
 .login-prompt {
   margin: 1.25rem 0 0;
-  color: #687487;
-  font-size: 0.84rem;
+  color: var(--app-text-muted);
+  font-size: var(--app-font-small);
   text-align: center;
 }
 
 .login-prompt a {
-  color: #4a5bc6;
+  color: var(--app-accent);
   font-weight: 650;
   text-decoration: none;
 }
@@ -286,7 +288,7 @@
 
   .welcome-description {
     max-width: 21rem;
-    font-size: 0.92rem;
+    font-size: var(--app-font-body);
   }
 
   .form-panel {

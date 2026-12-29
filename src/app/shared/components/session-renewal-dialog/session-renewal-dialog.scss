@@ -1,9 +1,9 @@
 .time-remaining {
-  color: #687487;
-  font-size: 0.875rem;
+  color: var(--app-text-muted);
+  font-size: var(--app-font-small);
 }
 
 .renewal-error {
-  color: #b42318;
-  font-size: 0.875rem;
+  color: var(--app-error);
+  font-size: var(--app-font-small);
 }
