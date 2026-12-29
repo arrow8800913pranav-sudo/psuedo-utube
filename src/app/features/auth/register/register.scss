@@ -1,0 +1,307 @@
+:host {
+  display: block;
+  min-height: calc(100dvh - 4rem);
+  color: #172333;
+}
+
+.auth-layout {
+  display: grid;
+  min-height: calc(100dvh - 4rem);
+  grid-template-columns: minmax(18rem, 0.9fr) minmax(24rem, 1.1fr);
+  background: #f5f7fb;
+}
+
+.welcome-panel {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(2rem, 5vw, 4.5rem);
+  background:
+    radial-gradient(ellipse at 75% 70%, #4469bd 0, transparent 38%),
+    linear-gradient(145deg, #10243d, #172f53 55%, #202c53);
+  color: #fff;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: fit-content;
+  color: inherit;
+  font-size: 1.1rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.brand svg {
+  width: 2rem;
+  color: #fa3f48;
+}
+
+.welcome-copy {
+  z-index: 1;
+  max-width: 29rem;
+  margin: auto 0;
+  padding-block: 4rem 1rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  color: #6d79e8;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.welcome-panel .eyebrow {
+  color: #aab8ff;
+}
+
+.welcome-copy h1 {
+  margin: 0;
+  font-size: clamp(2.7rem, 5vw, 4.5rem);
+  letter-spacing: -0.03em;
+  line-height: 1.03;
+}
+
+.welcome-description {
+  margin: 1.3rem 0 0;
+  color: #c0cce0;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.form-panel {
+  display: grid;
+  place-items: center;
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+
+.register-card {
+  width: min(100%, 32rem);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 1px solid #e8ebf2;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 1rem 3rem rgb(27 43 67 / 7%);
+}
+
+.card-heading {
+  margin-bottom: 1.5rem;
+}
+
+.card-heading h2 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
+.card-heading > p:last-child {
+  margin: 0.5rem 0 0;
+  color: #687487;
+  font-size: 0.92rem;
+}
+
+.form-field {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.form-field label {
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.form-field input:not([type='file']) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #dce1eb;
+  border-radius: 0.65rem;
+  outline: none;
+  background: #fff;
+  color: #172333;
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.form-field input::placeholder {
+  color: #98a1b0;
+}
+
+.form-field input:focus-visible,
+.file-input:focus-visible {
+  border-color: #5869d8;
+  box-shadow: 0 0 0 3px rgb(88 105 216 / 15%);
+}
+
+.form-field input[aria-invalid='true'] {
+  border-color: #b42318;
+}
+
+.password-input {
+  position: relative;
+}
+
+.form-field .password-input input {
+  padding-right: 4rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  padding: 0.3rem;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: #5869d8;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.file-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.file-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.45rem;
+  border: 1px solid #dce1eb;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #586276;
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+.file-name {
+  overflow: hidden;
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.field-error {
+  color: #b42318;
+  font-size: 0.78rem;
+}
+
+.submit-button {
+  display: flex;
+  width: 100%;
+  min-height: 3.1rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: #4b5bc7;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.submit-button:hover:not(:disabled) {
+  background: #3d4caf;
+}
+
+.submit-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.submit-button:focus-visible,
+.password-toggle:focus-visible,
+.brand:focus-visible,
+.login-prompt a:focus-visible,
+.success-notice a:focus-visible {
+  outline: 3px solid #f4a261;
+  outline-offset: 3px;
+}
+
+.form-notice {
+  margin: 0.9rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.success-notice {
+  color: #246b45;
+}
+
+.error-notice {
+  color: #b42318;
+}
+
+.success-notice a {
+  color: #246b45;
+  font-weight: 650;
+}
+
+.login-prompt {
+  margin: 1.25rem 0 0;
+  color: #687487;
+  font-size: 0.84rem;
+  text-align: center;
+}
+
+.login-prompt a {
+  color: #4a5bc6;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.login-prompt a:hover,
+.success-notice a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 45rem) {
+  .auth-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-panel {
+    min-height: 12rem;
+    padding: 1.5rem;
+  }
+
+  .welcome-copy {
+    margin: 2rem 0;
+    padding: 0;
+  }
+
+  .welcome-copy h1 {
+    font-size: clamp(2.2rem, 10vw, 3.2rem);
+  }
+
+  .welcome-description {
+    max-width: 21rem;
+    font-size: 0.92rem;
+  }
+
+  .form-panel {
+    align-items: start;
+    padding: 1.25rem 1rem 2rem;
+  }
+}
+
+@media (max-width: 27rem) {
+  .file-fields {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
