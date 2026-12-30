@@ -94,6 +94,7 @@
     [hidden]="!isNavigationOpen()"
   >
     <a routerLink="/home" (click)="isNavigationOpen.set(false)">Home</a>
+    <a routerLink="/tweets" (click)="isNavigationOpen.set(false)">Tweets</a>
     <a routerLink="/channel" (click)="isNavigationOpen.set(false)">My Channel</a>
   </nav>
 }

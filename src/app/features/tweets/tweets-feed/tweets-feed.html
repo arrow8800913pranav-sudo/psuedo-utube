@@ -1,0 +1,62 @@
+<section class="tweets-page" aria-labelledby="tweets-title">
+  <div class="tweets-shell">
+    <header class="tweets-heading">
+      <div>
+        <p class="eyebrow">The creator community</p>
+        <h1 id="tweets-title">Tweets</h1>
+        <p class="heading-copy">Quick thoughts and updates from the people you follow.</p>
+      </div>
+      <span class="heading-mark material-symbols-outlined" aria-hidden="true">forum</span>
+    </header>
+
+    <div class="preview-notice" role="status">
+      <span class="material-symbols-outlined" aria-hidden="true">info</span>
+      <p>
+        <strong>Preview mode:</strong> this sample post is temporary while the tweet feed API is
+        being prepared.
+      </p>
+    </div>
+
+    <div class="feed-heading">
+      <h2>Latest from your community</h2>
+      <span class="feed-label">
+        <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+        Following
+      </span>
+    </div>
+
+    <div class="tweet-list" aria-label="Tweet feed preview">
+      @for (tweet of previewTweets; track tweet.id) {
+        <article class="tweet-card" [attr.aria-label]="'Sample tweet by ' + tweet.authorName">
+          <span class="author-avatar" aria-hidden="true">{{ tweet.avatarInitial }}</span>
+          <div class="tweet-content">
+            <header class="tweet-author">
+              <div class="author-details">
+                <span class="author-name">{{ tweet.authorName }}</span>
+                <span class="author-handle">{{ tweet.username }}</span>
+                <span class="author-separator" aria-hidden="true">·</span>
+                <time [attr.datetime]="tweet.createdAt">{{
+                  tweet.createdAt | date: 'MMM d'
+                }}</time>
+              </div>
+              <span class="sample-badge">Sample</span>
+            </header>
+
+            <p class="tweet-text">{{ tweet.content }}</p>
+
+            <div class="tweet-engagement" aria-label="Sample engagement">
+              <span>
+                <span class="material-symbols-outlined" aria-hidden="true">chat_bubble_outline</span>
+                {{ tweet.replyCount }} <span class="visually-hidden">replies</span>
+              </span>
+              <span>
+                <span class="material-symbols-outlined" aria-hidden="true">favorite_border</span>
+                {{ tweet.likeCount }} <span class="visually-hidden">likes</span>
+              </span>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>

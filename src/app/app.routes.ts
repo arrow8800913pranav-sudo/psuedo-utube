@@ -41,6 +41,12 @@ export const routes: Routes = [
       import('./features/videos/home-feed/home-feed').then((module) => module.HomeFeed),
   },
   {
+    path: 'tweets',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/tweets/tweets-feed/tweets-feed').then((module) => module.TweetsFeed),
+  },
+  {
     path: 'watch/:videoId',
     canActivate: [authGuard],
     loadComponent: () =>
