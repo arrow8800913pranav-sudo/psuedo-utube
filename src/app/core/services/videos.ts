@@ -8,6 +8,7 @@ import type {
   PublishedVideoQuery,
   VideoDetails,
   VideoPage,
+  VideoUploadInput,
 } from '../models/video.model';
 
 @Service()
@@ -31,5 +32,15 @@ export class Videos {
 
   getPublishedVideo(videoId: string): Observable<ApiResponse<VideoDetails>> {
     return this.http.get<ApiResponse<VideoDetails>>(`${this.videosApiUrl}/${videoId}`);
+  }
+
+  uploadVideo(video: VideoUploadInput): Observable<ApiResponse<VideoDetails>> {
+    const formData = new FormData();
+    formData.append('title', video.title);
+    formData.append('description', video.description);
+    formData.append('videoFile', video.videoFile);
+    formData.append('thumbnail', video.thumbnail);
+
+    return this.http.post<ApiResponse<VideoDetails>>(this.videosApiUrl, formData);
   }
 }

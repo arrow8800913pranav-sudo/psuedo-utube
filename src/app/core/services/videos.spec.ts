@@ -50,4 +50,27 @@ describe('Videos', () => {
     expect(request.request.method).toBe('GET');
     request.flush({ data: { _id: 'video-id' } });
   });
+
+  it('uploads video details and files as multipart form data', () => {
+    const videoFile = new File(['video content'], 'video.mp4', { type: 'video/mp4' });
+    const thumbnail = new File(['image content'], 'thumbnail.jpg', { type: 'image/jpeg' });
+
+    service
+      .uploadVideo({
+        title: 'A video',
+        description: 'A video description',
+        videoFile,
+        thumbnail,
+      })
+      .subscribe();
+
+    const request = httpTestingController.expectOne('http://localhost:8000/api/v1/videos');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeInstanceOf(FormData);
+    expect(request.request.body.get('title')).toBe('A video');
+    expect(request.request.body.get('description')).toBe('A video description');
+    expect(request.request.body.get('videoFile')).toBe(videoFile);
+    expect(request.request.body.get('thumbnail')).toBe(thumbnail);
+    request.flush({ data: { _id: 'video-id' } });
+  });
 });

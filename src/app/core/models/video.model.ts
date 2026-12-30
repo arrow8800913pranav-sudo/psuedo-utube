@@ -32,6 +32,13 @@ export interface VideoDetails {
   createdAt: string;
 }
 
+export interface VideoUploadInput {
+  title: string;
+  description: string;
+  videoFile: File;
+  thumbnail: File;
+}
+
 export interface VideoPage {
   docs: PublishedVideo[];
   page: number;
