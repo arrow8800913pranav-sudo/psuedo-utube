@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { Videos } from '../../../core/services/videos';
 import { WatchVideo } from './watch-video';
 
 describe('WatchVideo', () => {
@@ -8,6 +10,7 @@ describe('WatchVideo', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [WatchVideo],
+      providers: [provideRouter([]), { provide: Videos, useValue: { getPublishedVideo: vi.fn() } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(WatchVideo);

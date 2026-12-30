@@ -41,6 +41,12 @@ export const routes: Routes = [
       import('./features/videos/home-feed/home-feed').then((module) => module.HomeFeed),
   },
   {
+    path: 'watch/:videoId',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/videos/watch-video/watch-video').then((module) => module.WatchVideo),
+  },
+  {
     path: '**',
     redirectTo: 'login',
   },

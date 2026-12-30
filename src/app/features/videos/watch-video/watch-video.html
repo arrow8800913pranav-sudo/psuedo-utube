@@ -1,1 +1,49 @@
-<p>watch-video works!</p>
+<section class="watch-page" aria-labelledby="watch-title">
+  <div class="watch-shell">
+    <a class="back-link" routerLink="/home">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      Back to explore
+    </a>
+
+    @if (loading()) {
+      <div class="watch-loading" role="status" aria-live="polite">
+        <span class="watch-spinner" aria-hidden="true"></span>
+        Loading video…
+      </div>
+    } @else if (errorMessage()) {
+      <div class="watch-error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <h1>We can’t play this video</h1>
+        <p>{{ errorMessage() }}</p>
+        <button type="button" (click)="retry()">Try again</button>
+      </div>
+    } @else if (video(); as currentVideo) {
+      <div class="player-frame">
+        <video
+          [src]="currentVideo.videoFile.url"
+          [poster]="currentVideo.thumbnail.url"
+          controls
+          playsinline
+          preload="metadata"
+          [attr.aria-label]="currentVideo.title"
+        >
+          Your browser doesn’t support video playback.
+        </video>
+      </div>
+      <article class="watch-details">
+        <p class="eyebrow">Now playing</p>
+        <h1 id="watch-title">{{ currentVideo.title }}</h1>
+        <p class="watch-meta">
+          {{ currentVideo.views | number }} {{ currentVideo.views === 1 ? 'view' : 'views' }}
+          <span aria-hidden="true">·</span>
+          <time [attr.datetime]="currentVideo.createdAt">
+            {{ currentVideo.createdAt | date: 'MMMM d, y' }}
+          </time>
+        </p>
+        @if (currentVideo.description) {
+          <p class="description">{{ currentVideo.description }}</p>
+        }
+      </article>
+    }
+  </div>
+</section>

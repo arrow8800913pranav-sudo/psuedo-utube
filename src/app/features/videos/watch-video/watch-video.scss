@@ -1,0 +1,139 @@
+:host {
+  display: block;
+  min-height: calc(100dvh - 4rem);
+  background: #f7f8fb;
+}
+
+.watch-page {
+  padding: clamp(1.25rem, 4vw, 3rem) 1rem 4rem;
+}
+
+.watch-shell {
+  width: min(100%, 62rem);
+  margin-inline: auto;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1.25rem;
+  color: #344158;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--app-accent);
+}
+
+.back-link .material-symbols-outlined {
+  font-size: 1.2rem;
+}
+
+.player-frame {
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 1rem;
+  background: #10131a;
+  box-shadow: 0 1rem 2.5rem rgb(20 29 44 / 15%);
+}
+
+.player-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #10131a;
+}
+
+.watch-details {
+  padding: 1.3rem 0;
+}
+
+.eyebrow {
+  margin: 0 0 0.45rem;
+  color: #b74942;
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.watch-details h1,
+.watch-error h1 {
+  margin: 0;
+  color: var(--app-text);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height: 1.25;
+}
+
+.watch-meta {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.8rem 0 0;
+  color: var(--app-text-muted);
+}
+
+.description {
+  margin-top: 1.5rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid #e3e7ef;
+  border-radius: 0.9rem;
+  background: #fff;
+  color: #344158;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.watch-loading,
+.watch-error {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: clamp(2.5rem, 9vw, 5rem) 1rem;
+  color: var(--app-text-muted);
+  text-align: center;
+}
+
+.watch-spinner {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid #d8deea;
+  border-top-color: var(--app-accent);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+.watch-error > .material-symbols-outlined {
+  color: #b42318;
+  font-size: 2.5rem;
+}
+
+.watch-error p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.watch-error button {
+  min-height: 2.6rem;
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: #202b40;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .watch-spinner {
+    animation-duration: 0.01ms;
+  }
+}
