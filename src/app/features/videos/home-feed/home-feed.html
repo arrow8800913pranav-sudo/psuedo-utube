@@ -1,14 +1,169 @@
-<section class="home-screen" aria-labelledby="home-title">
-  <div class="welcome-card">
-    <p class="eyebrow">Your space, your next story</p>
-    <h1 id="home-title">Welcome to your home feed.</h1>
-    <p class="welcome-copy">
-      You’re signed in and ready to explore. We’re putting the finishing touches on your
-      personalized video experience.
-    </p>
-    <p class="feed-status" role="status">
-      <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
-      Your recommendations are coming soon.
-    </p>
+<section class="feed-page" aria-labelledby="feed-title">
+  <div class="feed-shell">
+    <header class="feed-heading">
+      <div>
+        <p class="eyebrow">A little something to watch</p>
+        <h1 id="feed-title">Explore videos</h1>
+        <p class="heading-copy">Fresh ideas, good stories, and creators worth your time.</p>
+      </div>
+      <span class="heading-mark material-symbols-outlined" aria-hidden="true">play_circle</span>
+    </header>
+
+    <form class="feed-search" role="search" (submit)="$event.preventDefault(); search()">
+      <label class="visually-hidden" for="video-search">Search videos</label>
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <input
+        id="video-search"
+        type="search"
+        placeholder="Search videos and creators"
+        [formControl]="searchControl"
+      />
+      <button type="submit">Search</button>
+    </form>
+
+    <div class="feed-toolbar">
+      <div class="feed-tabs" role="group" aria-label="Sort videos">
+        <button
+          type="button"
+          [class.active]="activeSort() === 'createdAt'"
+          [attr.aria-pressed]="activeSort() === 'createdAt'"
+          (click)="setSort('createdAt')"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+          Latest
+        </button>
+        <button
+          type="button"
+          [class.active]="activeSort() === 'views'"
+          [attr.aria-pressed]="activeSort() === 'views'"
+          (click)="setSort('views')"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">local_fire_department</span>
+          Popular
+        </button>
+      </div>
+      @if (!loading() && videos().length > 0) {
+        <p class="result-count" aria-live="polite">
+          {{ videos().length | number }} {{ videos().length === 1 ? 'video' : 'videos' }}
+          @if (searchQuery()) {
+            matching “{{ searchQuery() }}”
+          }
+        </p>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="video-grid" role="status" aria-label="Loading videos" aria-busy="true">
+        @for (card of skeletonCards; track card) {
+          <div class="video-skeleton" aria-hidden="true">
+            <div class="skeleton-thumbnail"></div>
+            <div class="skeleton-copy">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (errorMessage() && videos().length === 0) {
+      <div class="feed-message error-message" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
+        <h2>Videos aren’t available right now</h2>
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="message-button" (click)="retry()">Try again</button>
+      </div>
+    } @else if (videos().length === 0) {
+      <div class="feed-message empty-message" role="status">
+        <span class="material-symbols-outlined" aria-hidden="true">video_library</span>
+        <h2>{{ searchQueryLabel() }}</h2>
+        <p>
+          @if (searchQuery()) {
+            Try a different search, or clear the search box to browse all videos.
+          } @else {
+            New videos will show up here as soon as creators publish them.
+          }
+        </p>
+        @if (searchQuery()) {
+          <button
+            type="button"
+            class="message-button"
+            (click)="searchControl.setValue(''); search()"
+          >
+            Browse all videos
+          </button>
+        }
+      </div>
+    } @else {
+      @if (errorMessage()) {
+        <div class="inline-error" role="alert">
+          <span>{{ errorMessage() }}</span>
+          <button type="button" (click)="retry()">Retry</button>
+        </div>
+      }
+      <div class="video-grid">
+        @for (video of videos(); track video._id) {
+          <article class="video-card">
+            <a class="thumbnail-link" [routerLink]="['/watch', video._id]">
+              <img
+                class="thumbnail"
+                [src]="video.thumbnail.url"
+                [alt]="video.title"
+                loading="lazy"
+              />
+              <span class="duration">{{ formatDuration(video.duration) }}</span>
+              <span class="play-overlay">
+                <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+              </span>
+            </a>
+            <div class="video-details">
+              @if (video.ownerDetails.avatar.url) {
+                <img
+                  class="channel-avatar"
+                  [src]="video.ownerDetails.avatar.url"
+                  alt=""
+                  loading="lazy"
+                />
+              } @else {
+                <span class="channel-avatar avatar-fallback" aria-hidden="true">
+                  {{ video.ownerDetails.username.charAt(0).toUpperCase() }}
+                </span>
+              }
+              <div class="video-copy">
+                <h2>
+                  <a [routerLink]="['/watch', video._id]">{{ video.title }}</a>
+                </h2>
+                <p class="channel-name">{{ video.ownerDetails.username }}</p>
+                <p class="video-meta">
+                  {{ video.views | number }} {{ video.views === 1 ? 'view' : 'views' }}
+                  <span aria-hidden="true">·</span>
+                  <time [attr.datetime]="video.createdAt">{{
+                    video.createdAt | date: 'MMM d, y'
+                  }}</time>
+                </p>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      @if (hasMore()) {
+        <div class="load-more-wrap">
+          <button
+            type="button"
+            class="load-more-button"
+            [disabled]="loadingMore()"
+            (click)="loadMore()"
+          >
+            @if (loadingMore()) {
+              <span class="button-spinner" aria-hidden="true"></span>
+              Loading more
+            } @else {
+              Show more videos
+              <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+            }
+          </button>
+        </div>
+      }
+    }
   </div>
 </section>

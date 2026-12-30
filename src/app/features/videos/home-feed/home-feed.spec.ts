@@ -1,24 +1,103 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { Videos } from '../../../core/services/videos';
 import { HomeFeed } from './home-feed';
 
 describe('HomeFeed', () => {
-  let component: HomeFeed;
   let fixture: ComponentFixture<HomeFeed>;
+  let getPublishedVideos: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
+    getPublishedVideos = vi.fn().mockReturnValue(
+      of({
+        data: {
+          docs: [
+            {
+              _id: 'video-1',
+              title: 'A thoughtful video',
+              description: 'A description',
+              videoFile: { url: 'https://example.com/video.mp4' },
+              thumbnail: { url: 'https://example.com/thumbnail.jpg' },
+              duration: 125,
+              views: 42,
+              createdAt: '2026-12-29T00:00:00.000Z',
+              ownerDetails: {
+                username: 'creator',
+                avatar: { url: 'https://example.com/avatar.jpg' },
+              },
+            },
+          ],
+          page: 1,
+          totalPages: 1,
+          hasNextPage: false,
+        },
+      }),
+    );
+
     await TestBed.configureTestingModule({
       imports: [HomeFeed],
+      providers: [provideRouter([]), { provide: Videos, useValue: { getPublishedVideos } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomeFeed);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
   });
 
-  it('shows the temporary signed-in home feed', () => {
+  it('loads published videos and renders accessible video cards', () => {
     fixture.detectChanges();
-    expect(component).toBeTruthy();
-    expect(fixture.nativeElement.textContent).toContain('Welcome to your home feed.');
-    expect(fixture.nativeElement.textContent).toContain('Your recommendations are coming soon.');
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(getPublishedVideos).toHaveBeenCalledWith({
+      page: 1,
+      limit: 12,
+      query: '',
+      sortBy: 'createdAt',
+      sortType: 'desc',
+    });
+    expect(compiled.querySelector('h1')?.textContent).toContain('Explore videos');
+    expect(compiled.textContent).toContain('A thoughtful video');
+    expect(compiled.textContent).toContain('creator');
+    expect(compiled.querySelector('a[href="/watch/video-1"]')).toBeTruthy();
+  });
+
+  it('requests the next page when more videos are available', () => {
+    getPublishedVideos.mockReturnValue(
+      of({
+        data: {
+          docs: [
+            {
+              _id: 'video-1',
+              title: 'A thoughtful video',
+              description: 'A description',
+              videoFile: { url: 'https://example.com/video.mp4' },
+              thumbnail: { url: 'https://example.com/thumbnail.jpg' },
+              duration: 125,
+              views: 42,
+              createdAt: '2026-12-29T00:00:00.000Z',
+              ownerDetails: {
+                username: 'creator',
+                avatar: { url: 'https://example.com/avatar.jpg' },
+              },
+            },
+          ],
+          page: 1,
+          totalPages: 2,
+          hasNextPage: true,
+        },
+      }),
+    );
+    fixture.detectChanges();
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.load-more-button')
+      ?.click();
+    fixture.detectChanges();
+
+    expect(getPublishedVideos).toHaveBeenLastCalledWith({
+      page: 2,
+      limit: 12,
+      query: '',
+      sortBy: 'createdAt',
+      sortType: 'desc',
+    });
   });
 });
