@@ -1,22 +1,188 @@
-<h2 mat-dialog-title>Upload video</h2>
-<mat-dialog-content>
-  <p>Select a video file to prepare it for upload.</p>
-  <label class="file-picker">
-    <span>Choose video</span>
-    <input
-      type="file"
-      accept="video/*"
-      aria-label="Choose a video file"
-      (change)="selectFile($event)"
-    />
-  </label>
-  @if (selectedFileName()) {
-    <p class="selected-file" aria-live="polite">{{ selectedFileName() }}</p>
-  }
-</mat-dialog-content>
-<mat-dialog-actions align="end">
-  <button mat-button type="button" mat-dialog-close>Cancel</button>
-  <button mat-flat-button type="button" [disabled]="!selectedFileName()" (click)="close()">
-    Done
-  </button>
-</mat-dialog-actions>
+<form [formGroup]="uploadForm" (ngSubmit)="submit()" novalidate>
+  <h2 mat-dialog-title>{{ contentType() === 'video' ? 'Upload video' : 'Write a tweet' }}</h2>
+  <mat-dialog-content>
+    <div class="content-type-selector" role="group" aria-label="Choose what to publish">
+      <button
+        mat-button
+        type="button"
+        [class.is-active]="contentType() === 'video'"
+        [attr.aria-pressed]="contentType() === 'video'"
+        [disabled]="uploading()"
+        (click)="setContentType('video')"
+      >
+        Video
+      </button>
+      <button
+        mat-button
+        type="button"
+        [class.is-active]="contentType() === 'tweet'"
+        [attr.aria-pressed]="contentType() === 'tweet'"
+        [disabled]="uploading()"
+        (click)="setContentType('tweet')"
+      >
+        Tweet
+      </button>
+    </div>
+
+    @if (contentType() === 'video') {
+      <p class="intro">Add details and choose your video files to publish.</p>
+
+      <div class="form-field">
+        <label for="video-title">Title</label>
+        <input
+          id="video-title"
+          type="text"
+          formControlName="title"
+          required
+          autocomplete="off"
+          [attr.aria-invalid]="uploadForm.controls.title.invalid && uploadForm.controls.title.touched"
+          [attr.aria-describedby]="
+            uploadForm.controls.title.invalid && uploadForm.controls.title.touched
+              ? 'title-error'
+              : null
+          "
+        />
+        @if (uploadForm.controls.title.touched && uploadForm.controls.title.hasError('required')) {
+          <span class="field-error" id="title-error">Enter a video title.</span>
+        } @else if (
+          uploadForm.controls.title.touched && uploadForm.controls.title.hasError('pattern')
+        ) {
+          <span class="field-error" id="title-error">Title cannot be blank.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="video-description">Description</label>
+        <textarea
+          id="video-description"
+          rows="4"
+          formControlName="description"
+          required
+          [attr.aria-invalid]="
+            uploadForm.controls.description.invalid && uploadForm.controls.description.touched
+          "
+          [attr.aria-describedby]="
+            uploadForm.controls.description.invalid && uploadForm.controls.description.touched
+              ? 'description-error'
+              : null
+          "
+        ></textarea>
+        @if (
+          uploadForm.controls.description.touched &&
+          uploadForm.controls.description.hasError('required')
+        ) {
+          <span class="field-error" id="description-error">Enter a video description.</span>
+        } @else if (
+          uploadForm.controls.description.touched &&
+          uploadForm.controls.description.hasError('pattern')
+        ) {
+          <span class="field-error" id="description-error">Description cannot be blank.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <span class="field-label" id="video-file-label">Video file</span>
+        <label class="file-picker">
+          <span>Choose video</span>
+          <input
+            id="video-file"
+            type="file"
+            accept="video/*"
+            aria-labelledby="video-file-label"
+            [attr.aria-invalid]="!!videoFileError()"
+            [attr.aria-describedby]="
+              videoFileError() ? 'video-file-help video-file-error' : 'video-file-help'
+            "
+            (change)="selectVideoFile($event)"
+          />
+        </label>
+        <span class="field-help" id="video-file-help">Select a video from your device.</span>
+        @if (videoFile()) {
+          <span class="selected-file" aria-live="polite">{{ videoFile()?.name }}</span>
+        }
+        @if (videoFileError()) {
+          <span class="field-error" id="video-file-error">{{ videoFileError() }}</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <span class="field-label" id="thumbnail-file-label">Thumbnail image</span>
+        <label class="file-picker">
+          <span>Choose thumbnail</span>
+          <input
+            id="thumbnail-file"
+            type="file"
+            accept="image/*"
+            aria-labelledby="thumbnail-file-label"
+            [attr.aria-invalid]="!!thumbnailFileError()"
+            [attr.aria-describedby]="
+              thumbnailFileError()
+                ? 'thumbnail-file-help thumbnail-file-error'
+                : 'thumbnail-file-help'
+            "
+            (change)="selectThumbnailFile($event)"
+          />
+        </label>
+        <span class="field-help" id="thumbnail-file-help"
+          >Select an image to represent your video.</span
+        >
+        @if (thumbnailFile()) {
+          <span class="selected-file" aria-live="polite">{{ thumbnailFile()?.name }}</span>
+        }
+        @if (thumbnailFileError()) {
+          <span class="field-error" id="thumbnail-file-error">{{ thumbnailFileError() }}</span>
+        }
+      </div>
+    } @else {
+      <p class="intro">Share a short update with your subscribers.</p>
+
+      <div class="form-field">
+        <label for="tweet-content">Your tweet</label>
+        <textarea
+          id="tweet-content"
+          rows="6"
+          maxlength="500"
+          formControlName="rawContent"
+          required
+          placeholder="What's happening?"
+          [attr.aria-invalid]="
+            uploadForm.controls.rawContent.invalid && uploadForm.controls.rawContent.touched
+          "
+          [attr.aria-describedby]="
+            uploadForm.controls.rawContent.invalid && uploadForm.controls.rawContent.touched
+              ? 'tweet-content-help tweet-content-error'
+              : 'tweet-content-help'
+          "
+        ></textarea>
+        <span class="field-help" id="tweet-content-help">
+          {{ uploadForm.controls.rawContent.value.length }} / 500 characters
+        </span>
+        @if (
+          uploadForm.controls.rawContent.touched &&
+          uploadForm.controls.rawContent.hasError('required')
+        ) {
+          <span class="field-error" id="tweet-content-error">Write something before posting.</span>
+        } @else if (
+          uploadForm.controls.rawContent.touched &&
+          uploadForm.controls.rawContent.hasError('pattern')
+        ) {
+          <span class="field-error" id="tweet-content-error">A tweet cannot be blank.</span>
+        }
+      </div>
+    }
+
+    @if (uploadError()) {
+      <p class="upload-error" role="alert">{{ uploadError() }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close [disabled]="uploading()">Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="uploading()">
+      {{
+        uploading()
+          ? (contentType() === 'video' ? 'Uploading…' : 'Posting…')
+          : (contentType() === 'video' ? 'Upload video' : 'Post tweet')
+      }}
+    </button>
+  </mat-dialog-actions>
+</form>

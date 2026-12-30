@@ -1,5 +1,80 @@
+.intro {
+  margin: 0 0 1.25rem;
+  color: var(--app-text-muted);
+}
+
+.content-type-selector {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.25rem;
+  border-radius: 0.75rem;
+  background: var(--mat-sys-surface-container);
+}
+
+.content-type-selector button {
+  flex: 1;
+  min-height: 2.75rem;
+  border-radius: 0.55rem;
+  color: var(--app-text-muted);
+}
+
+.content-type-selector button.is-active {
+  background: #fff;
+  color: var(--app-text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 14%);
+}
+
+.content-type-selector button:focus-visible {
+  outline: 3px solid var(--app-focus);
+  outline-offset: 2px;
+}
+
+.form-field {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.form-field > label:first-child,
+.form-field > .field-label {
+  font-size: var(--app-font-small);
+  font-weight: 650;
+}
+
+.form-field input:not([type='file']),
+.form-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--app-border);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--app-text);
+  font: inherit;
+}
+
+.form-field textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.form-field input:focus-visible,
+.form-field textarea:focus-visible {
+  outline: 3px solid var(--app-focus);
+  outline-offset: 2px;
+}
+
+.form-field input[aria-invalid='true'],
+.form-field textarea[aria-invalid='true'] {
+  border-color: var(--app-error);
+}
+
 .file-picker {
   display: inline-flex;
+  position: relative;
+  width: fit-content;
   align-items: center;
   min-height: 2.75rem;
   padding: 0 1rem;
@@ -16,14 +91,28 @@
 
 .file-picker input {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  clip-path: inset(50%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.field-help {
+  color: var(--app-text-muted);
+  font-size: var(--app-font-small);
+}
+
+.field-error,
+.upload-error {
+  color: var(--app-error);
+  font-size: var(--app-font-small);
 }
 
 .selected-file {
   overflow-wrap: anywhere;
+}
+
+.upload-error {
+  margin: 0.5rem 0;
 }
