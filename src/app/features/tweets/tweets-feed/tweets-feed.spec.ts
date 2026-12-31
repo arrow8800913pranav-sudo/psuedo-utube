@@ -1,27 +1,83 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { Tweets } from '../../../core/services/tweets';
 import { TweetsFeed } from './tweets-feed';
 
 describe('TweetsFeed', () => {
   let fixture: ComponentFixture<TweetsFeed>;
+  let getAllTweets: ReturnType<typeof vi.fn>;
+  let getSubscribedTweets: ReturnType<typeof vi.fn>;
+
+  const tweet = {
+    _id: 'tweet-id',
+    content: 'A real creator update',
+    owner: 'user-id',
+    createdAt: '2026-12-29T14:30:00.000Z',
+    updatedAt: '2026-12-29T14:30:00.000Z',
+    ownerDetails: {
+      username: 'mayamakes',
+      avatar: { url: 'https://example.com/avatar.png' },
+    },
+  };
+  const tweetPage = { docs: [tweet], page: 1, totalPages: 2, hasNextPage: true };
 
   beforeEach(async () => {
+    getAllTweets = vi.fn().mockReturnValue(of({ data: tweetPage }));
+    getSubscribedTweets = vi.fn().mockReturnValue(of({ data: [tweet] }));
+
     await TestBed.configureTestingModule({
       imports: [TweetsFeed],
+      providers: [
+        provideRouter([]),
+        {
+          provide: Tweets,
+          useValue: { getAllTweets, getSubscribedTweets },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TweetsFeed);
     fixture.detectChanges();
   });
 
-  it('renders an accessible, clearly identified sample tweet', () => {
+  it('loads and renders latest tweets and fetches the next page', () => {
+    expect(getAllTweets).toHaveBeenCalledWith({ page: 1, limit: 12 });
     const compiled = fixture.nativeElement as HTMLElement;
 
     expect(compiled.querySelector('h1')?.textContent).toContain('Tweets');
-    expect(compiled.querySelector('[role="status"]')?.textContent).toContain('Preview mode');
-    expect(compiled.querySelector('article[aria-label="Sample tweet by Maya Chen"]')).toBeTruthy();
+    expect(compiled.querySelector('.tweet-text')?.textContent).toContain('A real creator update');
+    expect(compiled.querySelector('.author-handle')?.textContent).toContain('@mayamakes');
     expect(compiled.querySelector('time')?.getAttribute('datetime')).toBe(
       '2026-12-29T14:30:00.000Z',
     );
-    expect(compiled.textContent).toContain('34');
+    expect(compiled.querySelector('.load-more-button')?.textContent).toContain('Show more tweets');
+
+    const secondTweet = { ...tweet, _id: 'second-tweet', content: 'Another creator update' };
+    getAllTweets.mockReturnValueOnce(
+      of({
+        data: {
+          docs: [secondTweet],
+          page: 2,
+          totalPages: 2,
+          hasNextPage: false,
+        },
+      }),
+    );
+    compiled.querySelector<HTMLButtonElement>('.load-more-button')?.click();
+    fixture.detectChanges();
+
+    expect(getAllTweets).toHaveBeenLastCalledWith({ page: 2, limit: 12 });
+    expect(compiled.querySelectorAll('.tweet-card')).toHaveLength(2);
+  });
+
+  it('loads tweets from subscribed channels when that tab is selected', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    compiled.querySelector<HTMLButtonElement>('.feed-tabs button:last-child')?.click();
+    fixture.detectChanges();
+
+    expect(getSubscribedTweets).toHaveBeenCalledOnce();
+    expect(compiled.querySelector('.tweet-text')?.textContent).toContain('A real creator update');
+    expect(compiled.querySelector('.load-more-button')).toBeNull();
   });
 });

@@ -9,54 +9,131 @@
       <span class="heading-mark material-symbols-outlined" aria-hidden="true">forum</span>
     </header>
 
-    <div class="preview-notice" role="status">
-      <span class="material-symbols-outlined" aria-hidden="true">info</span>
-      <p>
-        <strong>Preview mode:</strong> this sample post is temporary while the tweet feed API is
-        being prepared.
-      </p>
-    </div>
-
-    <div class="feed-heading">
-      <h2>Latest from your community</h2>
-      <span class="feed-label">
-        <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
-        Following
-      </span>
-    </div>
-
-    <div class="tweet-list" aria-label="Tweet feed preview">
-      @for (tweet of previewTweets; track tweet.id) {
-        <article class="tweet-card" [attr.aria-label]="'Sample tweet by ' + tweet.authorName">
-          <span class="author-avatar" aria-hidden="true">{{ tweet.avatarInitial }}</span>
-          <div class="tweet-content">
-            <header class="tweet-author">
-              <div class="author-details">
-                <span class="author-name">{{ tweet.authorName }}</span>
-                <span class="author-handle">{{ tweet.username }}</span>
-                <span class="author-separator" aria-hidden="true">·</span>
-                <time [attr.datetime]="tweet.createdAt">{{
-                  tweet.createdAt | date: 'MMM d'
-                }}</time>
-              </div>
-              <span class="sample-badge">Sample</span>
-            </header>
-
-            <p class="tweet-text">{{ tweet.content }}</p>
-
-            <div class="tweet-engagement" aria-label="Sample engagement">
-              <span>
-                <span class="material-symbols-outlined" aria-hidden="true">chat_bubble_outline</span>
-                {{ tweet.replyCount }} <span class="visually-hidden">replies</span>
-              </span>
-              <span>
-                <span class="material-symbols-outlined" aria-hidden="true">favorite_border</span>
-                {{ tweet.likeCount }} <span class="visually-hidden">likes</span>
-              </span>
-            </div>
-          </div>
-        </article>
+    <div class="feed-toolbar">
+      <div class="feed-tabs" role="group" aria-label="Tweet feed">
+        <button
+          type="button"
+          [class.active]="activeTab() === 'latest'"
+          [attr.aria-pressed]="activeTab() === 'latest'"
+          (click)="setTab('latest')"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+          Latest
+        </button>
+        <button
+          type="button"
+          [class.active]="activeTab() === 'subscribed'"
+          [attr.aria-pressed]="activeTab() === 'subscribed'"
+          (click)="setTab('subscribed')"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">subscriptions</span>
+          Subscribed
+        </button>
+      </div>
+      @if (!loading() && tweets().length > 0) {
+        <p class="result-count" aria-live="polite">
+          {{ tweets().length | number }} {{ tweets().length === 1 ? 'tweet' : 'tweets' }}
+        </p>
       }
     </div>
+
+    @if (loading()) {
+      <div class="tweet-loading" role="status" aria-label="Loading tweets" aria-busy="true">
+        @for (card of skeletonCards; track card) {
+          <div class="tweet-skeleton" aria-hidden="true">
+            <span></span>
+            <div>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (errorMessage() && tweets().length === 0) {
+      <div class="feed-message" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
+        <h2>Tweets aren’t available right now</h2>
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="message-button" (click)="retry()">Try again</button>
+      </div>
+    } @else if (tweets().length === 0) {
+      <div class="feed-message" role="status">
+        <span class="material-symbols-outlined" aria-hidden="true">forum</span>
+        <h2>
+          {{
+            activeTab() === 'subscribed'
+              ? 'No tweets from your subscriptions yet'
+              : 'No tweets here just yet'
+          }}
+        </h2>
+        <p>
+          {{
+            activeTab() === 'subscribed'
+              ? 'Subscribe to channels to see their updates here.'
+              : 'Tweets from creators will appear here.'
+          }}
+        </p>
+      </div>
+    } @else {
+      @if (errorMessage()) {
+        <div class="inline-error" role="alert">
+          <span>{{ errorMessage() }}</span>
+          <button type="button" (click)="retry()">Retry</button>
+        </div>
+      }
+      <div class="tweet-list" aria-label="Tweets">
+        @for (tweet of tweets(); track tweet._id) {
+          <article class="tweet-card">
+            @if (tweet.ownerDetails?.avatar.url) {
+              <img
+                class="author-avatar"
+                [src]="tweet.ownerDetails.avatar.url"
+                alt=""
+                loading="lazy"
+              />
+            } @else {
+              <span class="author-avatar avatar-fallback" aria-hidden="true">
+                {{ (tweet.ownerDetails?.username ?? 'C').charAt(0).toUpperCase() }}
+              </span>
+            }
+            <div class="tweet-content">
+              <header class="tweet-author">
+                <div class="author-details">
+                  <span class="author-name">{{ tweet.ownerDetails?.username ?? 'Creator' }}</span>
+                  @if (tweet.ownerDetails?.username; as username) {
+                    <a class="author-handle" [routerLink]="['/channel', username]"
+                      >@{{ username }}</a
+                    >
+                  }
+                  <span class="author-separator" aria-hidden="true">·</span>
+                  <time [attr.datetime]="tweet.createdAt">{{
+                    tweet.createdAt | date: 'MMM d, y'
+                  }}</time>
+                </div>
+              </header>
+              <p class="tweet-text">{{ tweet.content }}</p>
+            </div>
+          </article>
+        }
+      </div>
+      @if (hasMore()) {
+        <div class="load-more-wrap">
+          <button
+            type="button"
+            class="load-more-button"
+            [disabled]="loadingMore()"
+            (click)="loadMore()"
+          >
+            @if (loadingMore()) {
+              <span class="button-spinner" aria-hidden="true"></span>
+              Loading more
+            } @else {
+              Show more tweets
+              <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+            }
+          </button>
+        </div>
+      }
+    }
   </div>
 </section>
