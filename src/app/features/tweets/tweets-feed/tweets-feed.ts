@@ -3,12 +3,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Tweet } from '../../../core/models/tweet.model';
+import { CommentThread } from '../../../shared/components/comment-thread/comment-thread';
 import { Tweets } from '../../../core/services/tweets';
 
 type TweetFeedTab = 'latest' | 'subscribed';
 
 @Component({
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [CommentThread, DatePipe, DecimalPipe, RouterLink],
   selector: 'app-tweets-feed',
   styleUrl: './tweets-feed.scss',
   templateUrl: './tweets-feed.html',
@@ -25,6 +26,7 @@ export class TweetsFeed implements OnInit {
   protected readonly errorMessage = signal('');
   protected readonly hasMore = signal(false);
   protected readonly activeTab = signal<TweetFeedTab>('latest');
+  protected readonly activeCommentTweetId = signal<string | null>(null);
   protected readonly skeletonCards = Array.from({ length: 6 }, (_, index) => index);
 
   ngOnInit(): void {
@@ -37,6 +39,7 @@ export class TweetsFeed implements OnInit {
     }
 
     this.activeTab.set(tab);
+    this.activeCommentTweetId.set(null);
     this.loadTweets(true);
   }
 
@@ -50,6 +53,12 @@ export class TweetsFeed implements OnInit {
     }
 
     this.loadTweets(false);
+  }
+
+  protected toggleComments(tweetId: string): void {
+    this.activeCommentTweetId.update((activeTweetId) =>
+      activeTweetId === tweetId ? null : tweetId,
+    );
   }
 
   protected getErrorMessage(error: unknown): string {
