@@ -1,0 +1,155 @@
+<section class="comment-thread" aria-labelledby="comment-thread-title">
+  <header class="thread-heading">
+    <h2 id="comment-thread-title">Comments</h2>
+    <span
+      >{{ comments().length | number }} {{ comments().length === 1 ? 'comment' : 'comments' }}</span
+    >
+  </header>
+
+  <form class="comment-composer" [formGroup]="newCommentForm" (ngSubmit)="submitComment()">
+    <label for="new-comment">Add a comment</label>
+    <textarea
+      id="new-comment"
+      formControlName="content"
+      maxlength="200"
+      rows="3"
+      placeholder="Share your thoughts…"
+      [attr.aria-describedby]="'new-comment-count'"
+    ></textarea>
+    <div class="composer-footer">
+      <span id="new-comment-count" class="character-count" aria-live="polite">
+        {{ newCommentForm.controls.content.value.length }}/200
+      </span>
+      <button
+        type="submit"
+        class="comment-submit"
+        [disabled]="
+          saving() || newCommentForm.invalid || !newCommentForm.controls.content.value.trim()
+        "
+      >
+        {{ saving() && !editingCommentId() && !deletingCommentId() ? 'Posting…' : 'Comment' }}
+      </button>
+    </div>
+  </form>
+
+  @if (errorMessage()) {
+    <p class="comment-error" role="alert">{{ errorMessage() }}</p>
+    @if (loadError()) {
+      <button type="button" class="text-action retry-action" (click)="retryLoad()">
+        Retry loading comments
+      </button>
+    }
+  }
+
+  @if (loading()) {
+    <p class="comment-status" role="status" aria-live="polite">Loading comments…</p>
+  } @else if (loadError()) {
+    <p class="comment-status">Comments could not be loaded.</p>
+  } @else if (comments().length === 0) {
+    <p class="comment-status" role="status">No comments yet. Be the first to comment.</p>
+  } @else {
+    <ol class="comment-list" aria-label="Comments">
+      @for (comment of comments(); track comment._id) {
+        <li class="comment-item">
+          @if (comment.owner?.avatar?.url) {
+            <img class="comment-avatar" [src]="comment.owner.avatar.url" alt="" loading="lazy" />
+          } @else {
+            <span class="comment-avatar avatar-fallback" aria-hidden="true">
+              {{ (comment.owner?.username ?? 'C').charAt(0).toUpperCase() }}
+            </span>
+          }
+          <div class="comment-body">
+            <div class="comment-byline">
+              <span class="comment-author">{{ comment.owner?.username ?? 'Creator' }}</span>
+              <time [attr.datetime]="comment.createdAt">
+                {{ comment.createdAt | date: 'MMM d, y' }}
+              </time>
+            </div>
+            @if (editingCommentId() === comment._id) {
+              <form
+                class="edit-form"
+                [formGroup]="editCommentForm"
+                (ngSubmit)="saveEdit(comment._id)"
+              >
+                <label [for]="'edit-comment-' + comment._id">Edit your comment</label>
+                <textarea
+                  [id]="'edit-comment-' + comment._id"
+                  formControlName="content"
+                  maxlength="200"
+                  rows="3"
+                ></textarea>
+                <div class="composer-footer">
+                  <span class="character-count">
+                    {{ editCommentForm.controls.content.value.length }}/200
+                  </span>
+                  <div class="comment-actions">
+                    <button type="button" class="text-action" (click)="cancelEdit()">Cancel</button>
+                    <button
+                      type="submit"
+                      class="comment-submit"
+                      [disabled]="
+                        saving() ||
+                        editCommentForm.invalid ||
+                        !editCommentForm.controls.content.value.trim()
+                      "
+                    >
+                      {{ saving() ? 'Saving…' : 'Save' }}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            } @else {
+              <p class="comment-text">{{ comment.content }}</p>
+              @if (isOwnComment(comment)) {
+                @if (confirmingDeleteId() === comment._id) {
+                  <div
+                    class="delete-confirmation"
+                    role="group"
+                    aria-label="Confirm comment deletion"
+                  >
+                    <span>Delete this comment?</span>
+                    <button
+                      type="button"
+                      class="text-action"
+                      [disabled]="saving()"
+                      (click)="cancelDelete()"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      class="text-action destructive-action"
+                      [disabled]="saving()"
+                      (click)="deleteComment(comment._id)"
+                    >
+                      {{ deletingCommentId() === comment._id ? 'Deleting…' : 'Delete' }}
+                    </button>
+                  </div>
+                } @else {
+                  <div class="comment-actions">
+                    <button
+                      type="button"
+                      class="text-action"
+                      [disabled]="saving()"
+                      (click)="beginEdit(comment)"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      class="text-action destructive-action"
+                      [disabled]="saving()"
+                      (click)="requestDelete(comment)"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                }
+              }
+            }
+          </div>
+        </li>
+      }
+    </ol>
+  }
+</section>
