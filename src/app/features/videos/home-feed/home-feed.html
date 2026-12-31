@@ -22,24 +22,33 @@
     </form>
 
     <div class="feed-toolbar">
-      <div class="feed-tabs" role="group" aria-label="Sort videos">
+      <div class="feed-tabs" role="group" aria-label="Video feed">
         <button
           type="button"
-          [class.active]="activeSort() === 'createdAt'"
-          [attr.aria-pressed]="activeSort() === 'createdAt'"
-          (click)="setSort('createdAt')"
+          [class.active]="activeTab() === 'latest'"
+          [attr.aria-pressed]="activeTab() === 'latest'"
+          (click)="setTab('latest')"
         >
           <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
           Latest
         </button>
         <button
           type="button"
-          [class.active]="activeSort() === 'views'"
-          [attr.aria-pressed]="activeSort() === 'views'"
-          (click)="setSort('views')"
+          [class.active]="activeTab() === 'popular'"
+          [attr.aria-pressed]="activeTab() === 'popular'"
+          (click)="setTab('popular')"
         >
           <span class="material-symbols-outlined" aria-hidden="true">local_fire_department</span>
           Popular
+        </button>
+        <button
+          type="button"
+          [class.active]="activeTab() === 'subscribed'"
+          [attr.aria-pressed]="activeTab() === 'subscribed'"
+          (click)="setTab('subscribed')"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">subscriptions</span>
+          Subscribed
         </button>
       </div>
       @if (!loading() && videos().length > 0) {
@@ -79,6 +88,8 @@
         <p>
           @if (searchQuery()) {
             Try a different search, or clear the search box to browse all videos.
+          } @else if (activeTab() === 'subscribed') {
+            Subscribe to channels to see their videos here.
           } @else {
             New videos will show up here as soon as creators publish them.
           }

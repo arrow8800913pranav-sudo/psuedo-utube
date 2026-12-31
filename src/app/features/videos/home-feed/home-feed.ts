@@ -3,8 +3,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import type { PublishedVideo, VideoSortBy } from '../../../core/models/video.model';
+import type { PublishedVideo, PublishedVideoQuery } from '../../../core/models/video.model';
 import { Videos } from '../../../core/services/videos';
+
+type VideoFeedTab = 'latest' | 'popular' | 'subscribed';
 
 @Component({
   imports: [DatePipe, DecimalPipe, ReactiveFormsModule, RouterLink],
@@ -21,7 +23,7 @@ export class HomeFeed implements OnInit {
   protected readonly loadingMore = signal(false);
   protected readonly errorMessage = signal('');
   protected readonly hasMore = signal(false);
-  protected readonly activeSort = signal<VideoSortBy>('createdAt');
+  protected readonly activeTab = signal<VideoFeedTab>('latest');
   protected readonly searchControl = new FormControl('', { nonNullable: true });
   protected readonly skeletonCards = Array.from({ length: 8 }, (_, index) => index);
   protected readonly searchQuery = signal('');
@@ -36,12 +38,12 @@ export class HomeFeed implements OnInit {
     this.loadVideos(true);
   }
 
-  protected setSort(sortBy: VideoSortBy): void {
-    if (this.activeSort() === sortBy) {
+  protected setTab(tab: VideoFeedTab): void {
+    if (this.activeTab() === tab) {
       return;
     }
 
-    this.activeSort.set(sortBy);
+    this.activeTab.set(tab);
     this.loadVideos(true);
   }
 
@@ -99,29 +101,33 @@ export class HomeFeed implements OnInit {
     this.errorMessage.set('');
 
     const nextPage = this.currentPage + 1;
-    this.videosService
-      .getPublishedVideos({
-        page: nextPage,
-        limit: this.pageSize,
-        query: this.searchQuery(),
-        sortBy: this.activeSort(),
-        sortType: 'desc',
-      })
-      .subscribe({
-        next: ({ data }) => {
-          this.videos.update((currentVideos) =>
-            reset ? data.docs : [...currentVideos, ...data.docs],
-          );
-          this.currentPage = data.page;
-          this.hasMore.set(data.hasNextPage);
-          this.loading.set(false);
-          this.loadingMore.set(false);
-        },
-        error: (error: unknown) => {
-          this.errorMessage.set(this.getErrorMessage(error));
-          this.loading.set(false);
-          this.loadingMore.set(false);
-        },
-      });
+    const query = {
+      page: nextPage,
+      limit: this.pageSize,
+      query: this.searchQuery(),
+      sortBy: this.activeTab() === 'popular' ? 'views' : 'createdAt',
+      sortType: 'desc',
+    } satisfies Omit<PublishedVideoQuery, 'userId'>;
+    const request =
+      this.activeTab() === 'subscribed'
+        ? this.videosService.getSubscribedVideos(query)
+        : this.videosService.getPublishedVideos(query);
+
+    request.subscribe({
+      next: ({ data }) => {
+        this.videos.update((currentVideos) =>
+          reset ? data.docs : [...currentVideos, ...data.docs],
+        );
+        this.currentPage = data.page;
+        this.hasMore.set(data.hasNextPage);
+        this.loading.set(false);
+        this.loadingMore.set(false);
+      },
+      error: (error: unknown) => {
+        this.errorMessage.set(this.getErrorMessage(error));
+        this.loading.set(false);
+        this.loadingMore.set(false);
+      },
+    });
   }
 }

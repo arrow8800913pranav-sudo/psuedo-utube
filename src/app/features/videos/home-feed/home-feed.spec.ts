@@ -7,6 +7,7 @@ import { HomeFeed } from './home-feed';
 describe('HomeFeed', () => {
   let fixture: ComponentFixture<HomeFeed>;
   let getPublishedVideos: ReturnType<typeof vi.fn>;
+  let getSubscribedVideos: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     getPublishedVideos = vi.fn().mockReturnValue(
@@ -34,10 +35,23 @@ describe('HomeFeed', () => {
         },
       }),
     );
+    getSubscribedVideos = vi.fn().mockReturnValue(
+      of({
+        data: {
+          docs: [],
+          page: 1,
+          totalPages: 0,
+          hasNextPage: false,
+        },
+      }),
+    );
 
     await TestBed.configureTestingModule({
       imports: [HomeFeed],
-      providers: [provideRouter([]), { provide: Videos, useValue: { getPublishedVideos } }],
+      providers: [
+        provideRouter([]),
+        { provide: Videos, useValue: { getPublishedVideos, getSubscribedVideos } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomeFeed);
@@ -99,5 +113,26 @@ describe('HomeFeed', () => {
       sortBy: 'createdAt',
       sortType: 'desc',
     });
+  });
+
+  it('loads the subscribed videos when the Subscribed tab is selected', () => {
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const subscribedTab = Array.from(
+      compiled.querySelectorAll<HTMLButtonElement>('.feed-tabs button'),
+    ).find((button) => button.textContent?.includes('Subscribed'));
+    subscribedTab?.click();
+    fixture.detectChanges();
+
+    expect(getSubscribedVideos).toHaveBeenCalledWith({
+      page: 1,
+      limit: 12,
+      query: '',
+      sortBy: 'createdAt',
+      sortType: 'desc',
+    });
+    expect(subscribedTab?.getAttribute('aria-pressed')).toBe('true');
+    expect(getPublishedVideos).toHaveBeenCalledTimes(1);
   });
 });

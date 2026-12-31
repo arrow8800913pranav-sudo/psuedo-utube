@@ -35,6 +35,24 @@ export class Videos {
     return this.http.get<ApiResponse<VideoPage>>(this.videosApiUrl, { params });
   }
 
+  getSubscribedVideos(
+    query: Omit<PublishedVideoQuery, 'userId'>,
+  ): Observable<ApiResponse<VideoPage>> {
+    let params = new HttpParams()
+      .set('page', query.page)
+      .set('limit', query.limit)
+      .set('sortBy', query.sortBy)
+      .set('sortType', query.sortType);
+
+    if (query.query) {
+      params = params.set('query', query.query);
+    }
+
+    return this.http.get<ApiResponse<VideoPage>>(`${this.videosApiUrl}/subscribed-videos`, {
+      params,
+    });
+  }
+
   getMyChannelVideos(
     query: Omit<PublishedVideoQuery, 'userId'>,
   ): Observable<ApiResponse<VideoPage>> {

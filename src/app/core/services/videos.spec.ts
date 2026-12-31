@@ -63,6 +63,30 @@ describe('Videos', () => {
     request.flush({ data: { docs: [], page: 1, totalPages: 0, hasNextPage: false } });
   });
 
+  it('requests the current user subscribed videos with paging, search, and sorting', () => {
+    service
+      .getSubscribedVideos({
+        page: 2,
+        limit: 12,
+        query: 'angular',
+        sortBy: 'createdAt',
+        sortType: 'desc',
+      })
+      .subscribe();
+
+    const request = httpTestingController.expectOne(
+      (request) =>
+        request.url === 'http://localhost:8000/api/v1/videos/subscribed-videos' &&
+        request.params.get('page') === '2' &&
+        request.params.get('limit') === '12' &&
+        request.params.get('query') === 'angular' &&
+        request.params.get('sortBy') === 'createdAt' &&
+        request.params.get('sortType') === 'desc',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({ data: { docs: [], page: 2, totalPages: 2, hasNextPage: false } });
+  });
+
   it('requests the current user channel videos with paging and sorting', () => {
     service
       .getMyChannelVideos({
