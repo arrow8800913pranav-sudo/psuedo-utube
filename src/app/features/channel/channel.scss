@@ -125,6 +125,83 @@ h1 {
   margin-top: 2rem;
 }
 
+.channel-content-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  border-bottom: 1px solid #dfe3eb;
+}
+
+.channel-content-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.9rem;
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--app-text-muted);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.channel-content-tabs button.active {
+  border-bottom-color: var(--app-accent);
+  color: var(--app-text);
+}
+
+.channel-content-tabs button:focus-visible {
+  outline: 3px solid var(--app-focus);
+  outline-offset: 2px;
+}
+
+.channel-content-tabs .material-symbols-outlined {
+  font-size: 1.2rem;
+}
+
+.channel-tweets {
+  margin-top: 2rem;
+}
+
+.channel-tweet-list {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 56rem;
+}
+
+.channel-tweet-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid #e0e4ec;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.4rem 1.5rem rgb(35 48 73 / 5%);
+}
+
+.channel-tweet-copy {
+  min-width: 0;
+}
+
+.channel-tweet-copy p {
+  margin: 0;
+  color: #253247;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.channel-tweet-copy time {
+  display: block;
+  margin-top: 0.75rem;
+  color: var(--app-text-muted);
+  font-size: 0.84rem;
+}
+
 .section-heading {
   display: flex;
   align-items: flex-end;

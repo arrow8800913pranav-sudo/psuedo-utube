@@ -6,6 +6,7 @@ import { ActivatedRoute, ParamMap } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 import type { ChannelDetails } from '../../core/models/user.model';
 import { Auth } from '../../core/services/auth';
+import { Tweets } from '../../core/services/tweets';
 import { Videos } from '../../core/services/videos';
 import { UploadDialog } from '../../shared/components/upload-dialog/upload-dialog';
 import { Channel } from './channel';
@@ -16,6 +17,7 @@ describe('Channel', () => {
   let getChannelDetails: ReturnType<typeof vi.fn>;
   let getMyChannelVideos: ReturnType<typeof vi.fn>;
   let getPublishedVideos: ReturnType<typeof vi.fn>;
+  let getUserTweets: ReturnType<typeof vi.fn>;
   let openDialog: ReturnType<typeof vi.fn>;
 
   const channelDetails: ChannelDetails = {
@@ -49,12 +51,20 @@ describe('Channel', () => {
     totalPages: 1,
     hasNextPage: false,
   };
+  const tweet = {
+    _id: 'tweet-id',
+    content: 'A channel update',
+    owner: 'channel-id',
+    createdAt: '2026-12-29T00:00:00.000Z',
+    updatedAt: '2026-12-29T00:00:00.000Z',
+  };
 
   beforeEach(async () => {
     routeParams = new BehaviorSubject(convertToParamMap({}));
     getChannelDetails = vi.fn().mockReturnValue(of({ data: channelDetails }));
     getMyChannelVideos = vi.fn().mockReturnValue(of({ data: videoPage }));
     getPublishedVideos = vi.fn().mockReturnValue(of({ data: videoPage }));
+    getUserTweets = vi.fn().mockReturnValue(of({ data: [tweet] }));
     openDialog = vi.fn().mockReturnValue({ afterClosed: () => of(undefined) });
 
     await TestBed.configureTestingModule({
@@ -85,6 +95,7 @@ describe('Channel', () => {
             getPublishedVideos,
           },
         },
+        { provide: Tweets, useValue: { getUserTweets } },
         { provide: MatDialog, useValue: { open: openDialog } },
       ],
     }).compileComponents();
@@ -103,11 +114,32 @@ describe('Channel', () => {
       sortType: 'desc',
     });
     expect(getPublishedVideos).not.toHaveBeenCalled();
+    expect(getUserTweets).toHaveBeenCalledWith('channel-id');
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Example Creator');
     expect(compiled.textContent).toContain('14 subscribers');
     expect(compiled.textContent).toContain('Your channel');
+    expect(compiled.querySelector('.video-grid')).toBeTruthy();
+    expect(compiled.querySelector('.channel-tweet-card')).toBeNull();
+  });
+
+  it('switches between the channel video and tweet tabs', () => {
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const tabs = compiled.querySelectorAll<HTMLButtonElement>('.channel-content-tabs button');
+
+    tabs[1].click();
+    fixture.detectChanges();
+    expect(tabs[1].getAttribute('aria-pressed')).toBe('true');
+    expect(compiled.querySelector('.video-grid')).toBeNull();
+    expect(compiled.querySelector('.channel-tweet-card')).toBeTruthy();
+
+    tabs[0].click();
+    fixture.detectChanges();
+    expect(tabs[0].getAttribute('aria-pressed')).toBe('true');
+    expect(compiled.querySelector('.video-grid')).toBeTruthy();
+    expect(compiled.querySelector('.channel-tweet-card')).toBeNull();
   });
 
   it('loads a foreign channel and filters its videos by channel id', () => {
@@ -125,6 +157,7 @@ describe('Channel', () => {
       userId: 'foreign-id',
     });
     expect(getMyChannelVideos).not.toHaveBeenCalled();
+    expect(getUserTweets).toHaveBeenCalledWith('foreign-id');
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Creator channel');
@@ -146,5 +179,23 @@ describe('Channel', () => {
       }),
     );
     expect(compiled.textContent).toContain('No videos here just yet');
+  });
+
+  it('opens the shared edit dialog for an owner tweet and removes deleted tweets', () => {
+    openDialog.mockReturnValue({ afterClosed: () => of({ action: 'deleted' }) });
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    compiled.querySelector<HTMLButtonElement>('.channel-content-tabs button:last-child')?.click();
+    fixture.detectChanges();
+    compiled.querySelector<HTMLButtonElement>('.channel-tweet-card .video-options-button')?.click();
+    fixture.detectChanges();
+
+    expect(openDialog).toHaveBeenCalledWith(
+      UploadDialog,
+      expect.objectContaining({
+        data: { mode: 'edit', tweet },
+      }),
+    );
+    expect(compiled.querySelector('.channel-tweet-card')).toBeNull();
   });
 });

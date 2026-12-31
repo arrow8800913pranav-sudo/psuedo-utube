@@ -49,119 +49,209 @@
         </div>
       </header>
 
-      <section class="channel-videos" aria-labelledby="videos-title">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">{{ isOwnChannel() ? 'Your library' : 'From this creator' }}</p>
-            <h2 id="videos-title">Videos</h2>
-          </div>
-          @if (!loading() && videos().length > 0) {
-            <p class="result-count" aria-live="polite">
-              {{ videos().length | number }} {{ videos().length === 1 ? 'video' : 'videos' }}
-            </p>
-          }
-        </div>
+      <div class="channel-content-tabs" role="group" aria-label="Channel content">
+        <button
+          type="button"
+          [class.active]="activeTab() === 'videos'"
+          [attr.aria-pressed]="activeTab() === 'videos'"
+          (click)="setTab('videos')"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">play_circle</span>
+          Videos
+        </button>
+        <button
+          type="button"
+          [class.active]="activeTab() === 'tweets'"
+          [attr.aria-pressed]="activeTab() === 'tweets'"
+          (click)="setTab('tweets')"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">forum</span>
+          Tweets
+        </button>
+      </div>
 
-        @if (loading()) {
-          <div
-            class="video-grid"
-            role="status"
-            aria-label="Loading channel videos"
-            aria-busy="true"
-          >
-            @for (card of skeletonCards; track card) {
-              <div class="video-skeleton" aria-hidden="true">
-                <div class="skeleton-thumbnail"></div>
-                <div class="skeleton-copy">
-                  <span></span>
-                  <span></span>
-                  <span></span>
+      @if (activeTab() === 'videos') {
+        <section class="channel-videos" aria-labelledby="videos-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">{{ isOwnChannel() ? 'Your library' : 'From this creator' }}</p>
+              <h2 id="videos-title">Videos</h2>
+            </div>
+            @if (!loading() && videos().length > 0) {
+              <p class="result-count" aria-live="polite">
+                {{ videos().length | number }} {{ videos().length === 1 ? 'video' : 'videos' }}
+              </p>
+            }
+          </div>
+
+          @if (loading()) {
+            <div
+              class="video-grid"
+              role="status"
+              aria-label="Loading channel videos"
+              aria-busy="true"
+            >
+              @for (card of skeletonCards; track card) {
+                <div class="video-skeleton" aria-hidden="true">
+                  <div class="skeleton-thumbnail"></div>
+                  <div class="skeleton-copy">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </div>
                 </div>
+              }
+            </div>
+          } @else if (errorMessage() && videos().length === 0) {
+            <div class="channel-message compact-message" role="alert">
+              <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
+              <h3>Videos aren’t available right now</h3>
+              <p>{{ errorMessage() }}</p>
+              <button type="button" (click)="retry()">Try again</button>
+            </div>
+          } @else if (videos().length === 0) {
+            <div class="channel-message compact-message" role="status">
+              <span class="material-symbols-outlined" aria-hidden="true">video_library</span>
+              <h3>No videos here just yet</h3>
+              <p>Videos published on this channel will appear here.</p>
+            </div>
+          } @else {
+            @if (errorMessage()) {
+              <div class="inline-error" role="alert">
+                <span>{{ errorMessage() }}</span>
+                <button type="button" (click)="retry()">Retry</button>
               </div>
             }
-          </div>
-        } @else if (errorMessage() && videos().length === 0) {
-          <div class="channel-message compact-message" role="alert">
-            <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
-            <h3>Videos aren’t available right now</h3>
-            <p>{{ errorMessage() }}</p>
-            <button type="button" (click)="retry()">Try again</button>
-          </div>
-        } @else if (videos().length === 0) {
-          <div class="channel-message compact-message" role="status">
-            <span class="material-symbols-outlined" aria-hidden="true">video_library</span>
-            <h3>No videos here just yet</h3>
-            <p>Videos published on this channel will appear here.</p>
-          </div>
-        } @else {
-          @if (errorMessage()) {
-            <div class="inline-error" role="alert">
-              <span>{{ errorMessage() }}</span>
-              <button type="button" (click)="retry()">Retry</button>
+            <div class="video-grid">
+              @for (video of videos(); track video._id) {
+                <article class="video-card">
+                  <a class="thumbnail-link" [routerLink]="['/watch', video._id]">
+                    <img
+                      class="thumbnail"
+                      [src]="video.thumbnail.url"
+                      [alt]="video.title"
+                      loading="lazy"
+                    />
+                    <span class="duration">{{ formatDuration(video.duration) }}</span>
+                    @if (isOwnChannel() && video.isPublished === false) {
+                      <span class="visibility-label">Unpublished</span>
+                    }
+                  </a>
+                  <div class="video-copy">
+                    <h3 class="video-card-title">
+                      <a [routerLink]="['/watch', video._id]">{{ video.title }}</a>
+                    </h3>
+                    <p class="video-meta">
+                      {{ video.views | number }} {{ video.views === 1 ? 'view' : 'views' }}
+                      <span aria-hidden="true">·</span>
+                      <time [attr.datetime]="video.createdAt">
+                        {{ video.createdAt | date: 'MMM d, y' }}
+                      </time>
+                    </p>
+                    @if (isOwnChannel()) {
+                      <div class="video-card-options">
+                        <button
+                          type="button"
+                          class="video-options-button"
+                          [attr.aria-label]="'Edit or delete ' + video.title"
+                          (click)="openVideoOptions(video)"
+                        >
+                          <span class="material-symbols-outlined" aria-hidden="true"
+                            >more_vert</span
+                          >
+                        </button>
+                      </div>
+                    }
+                  </div>
+                </article>
+              }
             </div>
+            @if (hasMore()) {
+              <div class="load-more-wrap">
+                <button
+                  type="button"
+                  class="load-more-button"
+                  [disabled]="loadingMore()"
+                  (click)="loadMore()"
+                >
+                  @if (loadingMore()) {
+                    <span class="button-spinner" aria-hidden="true"></span>
+                    Loading more
+                  } @else {
+                    Show more videos
+                    <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                  }
+                </button>
+              </div>
+            }
           }
-          <div class="video-grid">
-            @for (video of videos(); track video._id) {
-              <article class="video-card">
-                <a class="thumbnail-link" [routerLink]="['/watch', video._id]">
-                  <img
-                    class="thumbnail"
-                    [src]="video.thumbnail.url"
-                    [alt]="video.title"
-                    loading="lazy"
-                  />
-                  <span class="duration">{{ formatDuration(video.duration) }}</span>
-                  @if (isOwnChannel() && video.isPublished === false) {
-                    <span class="visibility-label">Unpublished</span>
-                  }
-                </a>
-                <div class="video-copy">
-                  <h3 class="video-card-title">
-                    <a [routerLink]="['/watch', video._id]">{{ video.title }}</a>
-                  </h3>
-                  <p class="video-meta">
-                    {{ video.views | number }} {{ video.views === 1 ? 'view' : 'views' }}
-                    <span aria-hidden="true">·</span>
-                    <time [attr.datetime]="video.createdAt">
-                      {{ video.createdAt | date: 'MMM d, y' }}
-                    </time>
-                  </p>
-                  @if (isOwnChannel()) {
-                    <div class="video-card-options">
-                      <button
-                        type="button"
-                        class="video-options-button"
-                        [attr.aria-label]="'Edit or delete ' + video.title"
-                        (click)="openVideoOptions(video)"
-                      >
-                        <span class="material-symbols-outlined" aria-hidden="true">more_vert</span>
-                      </button>
-                    </div>
-                  }
-                </div>
-              </article>
+        </section>
+      } @else {
+        <section class="channel-tweets" aria-labelledby="tweets-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">{{ isOwnChannel() ? 'Your updates' : 'From this creator' }}</p>
+              <h2 id="tweets-title">Tweets</h2>
+            </div>
+            @if (!tweetsLoading() && tweets().length > 0) {
+              <p class="result-count" aria-live="polite">
+                {{ tweets().length | number }} {{ tweets().length === 1 ? 'tweet' : 'tweets' }}
+              </p>
             }
           </div>
-          @if (hasMore()) {
-            <div class="load-more-wrap">
-              <button
-                type="button"
-                class="load-more-button"
-                [disabled]="loadingMore()"
-                (click)="loadMore()"
-              >
-                @if (loadingMore()) {
-                  <span class="button-spinner" aria-hidden="true"></span>
-                  Loading more
-                } @else {
-                  Show more videos
-                  <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
-                }
-              </button>
+
+          @if (tweetsLoading()) {
+            <div class="channel-message compact-message" role="status" aria-live="polite">
+              <span class="channel-spinner" aria-hidden="true"></span>
+              Loading tweets…
+            </div>
+          } @else if (tweetsErrorMessage() && tweets().length === 0) {
+            <div class="channel-message compact-message" role="alert">
+              <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
+              <h3>Tweets aren’t available right now</h3>
+              <p>{{ tweetsErrorMessage() }}</p>
+              <button type="button" (click)="retryTweets()">Try again</button>
+            </div>
+          } @else if (tweets().length === 0) {
+            <div class="channel-message compact-message" role="status">
+              <span class="material-symbols-outlined" aria-hidden="true">forum</span>
+              <h3>No tweets here just yet</h3>
+              <p>Tweets shared by this channel will appear here.</p>
+            </div>
+          } @else {
+            @if (tweetsErrorMessage()) {
+              <div class="inline-error" role="alert">
+                <span>{{ tweetsErrorMessage() }}</span>
+                <button type="button" (click)="retryTweets()">Retry</button>
+              </div>
+            }
+            <div class="channel-tweet-list">
+              @for (tweet of tweets(); track tweet._id) {
+                <article class="channel-tweet-card">
+                  <div class="channel-tweet-copy">
+                    <p>{{ tweet.content }}</p>
+                    <time [attr.datetime]="tweet.createdAt">{{
+                      tweet.createdAt | date: 'MMM d, y'
+                    }}</time>
+                  </div>
+                  @if (isOwnChannel()) {
+                    <button
+                      type="button"
+                      class="video-options-button"
+                      [attr.aria-label]="
+                        'Edit or delete tweet from ' + (tweet.createdAt | date: 'MMM d, y')
+                      "
+                      (click)="openTweetOptions(tweet)"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">more_vert</span>
+                    </button>
+                  }
+                </article>
+              }
             </div>
           }
-        }
-      </section>
+        </section>
+      }
     }
   </div>
 </section>
