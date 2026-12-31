@@ -129,10 +129,12 @@
                 </span>
               }
               <div class="video-copy">
-                <h2>
+                <h2 class="video-card-title">
                   <a [routerLink]="['/watch', video._id]">{{ video.title }}</a>
                 </h2>
-                <p class="channel-name">{{ video.ownerDetails.username }}</p>
+                <a class="channel-name" [routerLink]="['/channel', video.ownerDetails.username]">
+                  {{ video.ownerDetails.username }}
+                </a>
                 <p class="video-meta">
                   {{ video.views | number }} {{ video.views === 1 ? 'view' : 'views' }}
                   <span aria-hidden="true">·</span>
