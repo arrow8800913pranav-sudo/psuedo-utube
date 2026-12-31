@@ -96,4 +96,15 @@ describe('Tweets', () => {
       },
     });
   });
+
+  it('toggles a tweet like', () => {
+    service.toggleLike('tweet-id').subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/tweets/toggleLike/tweet-id',
+    );
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({});
+    request.flush({ success: true, message: 'Liked tweet successfully' });
+  });
 });

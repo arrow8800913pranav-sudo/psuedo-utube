@@ -199,6 +199,15 @@ h1 {
   white-space: pre-wrap;
 }
 
+.tweet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.tweet-like-button,
 .tweet-comments-toggle {
   display: inline-flex;
   align-items: center;
@@ -216,18 +225,43 @@ h1 {
   cursor: pointer;
 }
 
+.tweet-like-button {
+  gap: 0.4rem;
+  border: 0;
+  background: transparent;
+  color: #495873;
+}
+
+.tweet-like-button:hover:not(:disabled),
 .tweet-comments-toggle:hover {
   background: #f0f2f7;
   color: #34439e;
 }
 
+.tweet-like-button.liked {
+  color: #34439e;
+}
+
+.tweet-like-button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.tweet-like-button:focus-visible,
 .tweet-comments-toggle:focus-visible {
   outline: 3px solid var(--app-focus);
   outline-offset: 2px;
 }
 
+.tweet-like-button .material-symbols-outlined,
 .tweet-comments-toggle .material-symbols-outlined {
   font-size: 1.15rem;
+}
+
+.tweet-action-error {
+  margin: 0.35rem 0 0;
+  color: #842d28;
+  font-size: 0.9rem;
 }
 
 .tweet-comments {

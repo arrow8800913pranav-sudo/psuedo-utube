@@ -27,6 +27,9 @@ export class TweetsFeed implements OnInit {
   protected readonly hasMore = signal(false);
   protected readonly activeTab = signal<TweetFeedTab>('latest');
   protected readonly activeCommentTweetId = signal<string | null>(null);
+  protected readonly tweetLikeStates = signal<Record<string, boolean>>({});
+  protected readonly likingTweetIds = signal<Set<string>>(new Set());
+  protected readonly likeErrorMessage = signal('');
   protected readonly skeletonCards = Array.from({ length: 6 }, (_, index) => index);
 
   ngOnInit(): void {
@@ -61,12 +64,68 @@ export class TweetsFeed implements OnInit {
     );
   }
 
+  protected isTweetLiked(tweetId: string): boolean | null {
+    return this.tweetLikeStates()[tweetId] ?? null;
+  }
+
+  protected isLikingTweet(tweetId: string): boolean {
+    return this.likingTweetIds().has(tweetId);
+  }
+
+  protected toggleTweetLike(tweetId: string): void {
+    if (this.isLikingTweet(tweetId)) {
+      return;
+    }
+
+    this.likingTweetIds.update((ids) => new Set(ids).add(tweetId));
+    this.likeErrorMessage.set('');
+    this.tweetsService.toggleLike(tweetId).subscribe({
+      next: ({ message }) => {
+        this.tweetLikeStates.update((states) => ({
+          ...states,
+          [tweetId]: message.startsWith('Liked '),
+        }));
+        this.likingTweetIds.update((ids) => {
+          const nextIds = new Set(ids);
+          nextIds.delete(tweetId);
+          return nextIds;
+        });
+      },
+      error: (error: unknown) => {
+        this.likeErrorMessage.set(this.getLikeErrorMessage(error));
+        this.likingTweetIds.update((ids) => {
+          const nextIds = new Set(ids);
+          nextIds.delete(tweetId);
+          return nextIds;
+        });
+      },
+    });
+  }
+
   protected getErrorMessage(error: unknown): string {
     if (error instanceof HttpErrorResponse && error.status === 0) {
       return 'We couldn’t connect to the tweet feed. Check your connection and try again.';
     }
 
     return 'We couldn’t load tweets right now. Please try again.';
+  }
+
+  private getLikeErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse && error.status === 0) {
+      return 'Unable to update this like. Check your connection and try again.';
+    }
+
+    if (
+      error instanceof HttpErrorResponse &&
+      typeof error.error === 'object' &&
+      error.error !== null &&
+      'message' in error.error &&
+      typeof error.error.message === 'string'
+    ) {
+      return error.error.message;
+    }
+
+    return 'Unable to update this like right now. Please try again.';
   }
 
   private loadTweets(reset: boolean): void {

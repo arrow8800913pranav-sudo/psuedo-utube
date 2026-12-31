@@ -40,6 +40,9 @@
       </button>
     }
   }
+  @if (likeErrorMessage()) {
+    <p class="comment-error" role="alert">{{ likeErrorMessage() }}</p>
+  }
 
   @if (loading()) {
     <p class="comment-status" role="status" aria-live="polite">Loading comments…</p>
@@ -100,33 +103,54 @@
               </form>
             } @else {
               <p class="comment-text">{{ comment.content }}</p>
-              @if (isOwnComment(comment)) {
-                @if (confirmingDeleteId() === comment._id) {
-                  <div
-                    class="delete-confirmation"
-                    role="group"
-                    aria-label="Confirm comment deletion"
-                  >
-                    <span>Delete this comment?</span>
-                    <button
-                      type="button"
-                      class="text-action"
-                      [disabled]="saving()"
-                      (click)="cancelDelete()"
+              <div class="comment-actions">
+                <button
+                  type="button"
+                  class="like-button"
+                  [class.liked]="isCommentLiked(comment._id) === true"
+                  [disabled]="isLikingComment(comment._id)"
+                  [attr.aria-pressed]="isCommentLiked(comment._id)"
+                  [attr.aria-label]="
+                    (isCommentLiked(comment._id) ? 'Unlike comment by ' : 'Like comment by ') +
+                    (comment.owner?.username ?? 'Creator')
+                  "
+                  (click)="toggleCommentLike(comment._id)"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">thumb_up</span>
+                  @if (isLikingComment(comment._id)) {
+                    Updating…
+                  } @else if (isCommentLiked(comment._id)) {
+                    Liked
+                  } @else {
+                    Like
+                  }
+                </button>
+                @if (isOwnComment(comment)) {
+                  @if (confirmingDeleteId() === comment._id) {
+                    <div
+                      class="delete-confirmation"
+                      role="group"
+                      aria-label="Confirm comment deletion"
                     >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      class="text-action destructive-action"
-                      [disabled]="saving()"
-                      (click)="deleteComment(comment._id)"
-                    >
-                      {{ deletingCommentId() === comment._id ? 'Deleting…' : 'Delete' }}
-                    </button>
-                  </div>
-                } @else {
-                  <div class="comment-actions">
+                      <span>Delete this comment?</span>
+                      <button
+                        type="button"
+                        class="text-action"
+                        [disabled]="saving()"
+                        (click)="cancelDelete()"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        class="text-action destructive-action"
+                        [disabled]="saving()"
+                        (click)="deleteComment(comment._id)"
+                      >
+                        {{ deletingCommentId() === comment._id ? 'Deleting…' : 'Delete' }}
+                      </button>
+                    </div>
+                  } @else {
                     <button
                       type="button"
                       class="text-action"
@@ -143,9 +167,9 @@
                     >
                       Delete
                     </button>
-                  </div>
+                  }
                 }
-              }
+              </div>
             }
           </div>
         </li>

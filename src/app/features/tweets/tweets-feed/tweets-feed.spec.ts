@@ -8,6 +8,7 @@ describe('TweetsFeed', () => {
   let fixture: ComponentFixture<TweetsFeed>;
   let getAllTweets: ReturnType<typeof vi.fn>;
   let getSubscribedTweets: ReturnType<typeof vi.fn>;
+  let toggleLike: ReturnType<typeof vi.fn>;
 
   const tweet = {
     _id: 'tweet-id',
@@ -25,6 +26,7 @@ describe('TweetsFeed', () => {
   beforeEach(async () => {
     getAllTweets = vi.fn().mockReturnValue(of({ data: tweetPage }));
     getSubscribedTweets = vi.fn().mockReturnValue(of({ data: [tweet] }));
+    toggleLike = vi.fn().mockReturnValue(of({ message: 'Liked tweet successfully' }));
 
     await TestBed.configureTestingModule({
       imports: [TweetsFeed],
@@ -32,7 +34,7 @@ describe('TweetsFeed', () => {
         provideRouter([]),
         {
           provide: Tweets,
-          useValue: { getAllTweets, getSubscribedTweets },
+          useValue: { getAllTweets, getSubscribedTweets, toggleLike },
         },
       ],
     }).compileComponents();
@@ -79,5 +81,24 @@ describe('TweetsFeed', () => {
     expect(getSubscribedTweets).toHaveBeenCalledOnce();
     expect(compiled.querySelector('.tweet-text')?.textContent).toContain('A real creator update');
     expect(compiled.querySelector('.load-more-button')).toBeNull();
+  });
+
+  it('toggles a tweet like and reflects the server result', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    const likeButton = compiled.querySelector<HTMLButtonElement>('.tweet-like-button');
+
+    likeButton?.click();
+    fixture.detectChanges();
+
+    expect(toggleLike).toHaveBeenCalledWith('tweet-id');
+    expect(likeButton?.getAttribute('aria-pressed')).toBe('true');
+    expect(likeButton?.textContent).toContain('Liked');
+
+    toggleLike.mockReturnValueOnce(of({ message: 'Like removed successfully' }));
+    likeButton?.click();
+    fixture.detectChanges();
+
+    expect(likeButton?.getAttribute('aria-pressed')).toBe('false');
+    expect(likeButton?.textContent).toContain('Like');
   });
 });

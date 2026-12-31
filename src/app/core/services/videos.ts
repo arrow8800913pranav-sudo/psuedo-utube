@@ -8,8 +8,6 @@ import type {
   PublishedVideoQuery,
   VideoDetails,
   VideoPage,
-  VideoUpdateInput,
-  VideoUploadInput,
 } from '../models/video.model';
 
 @Service()
@@ -73,18 +71,11 @@ export class Videos {
     return this.http.get<ApiResponse<VideoDetails>>(`${this.videosApiUrl}/${videoId}`);
   }
 
-  updateVideo(videoId: string, video: VideoUpdateInput): Observable<ApiResponse<VideoDetails>> {
-    const formData = new FormData();
-    if (video.title !== undefined) {
-      formData.append('title', video.title);
-    }
-    if (video.description !== undefined) {
-      formData.append('description', video.description);
-    }
-    if (video.thumbnail) {
-      formData.append('thumbnail', video.thumbnail);
-    }
+  toggleLike(videoId: string): Observable<ApiResponse<unknown>> {
+    return this.http.post<ApiResponse<unknown>>(`${this.videosApiUrl}/toggleLike/${videoId}`, {});
+  }
 
+  updateVideo(videoId: string, formData: FormData): Observable<ApiResponse<VideoDetails>> {
     return this.http.patch<ApiResponse<VideoDetails>>(`${this.videosApiUrl}/${videoId}`, formData);
   }
 
@@ -92,13 +83,7 @@ export class Videos {
     return this.http.delete<ApiResponse<unknown>>(`${this.videosApiUrl}/${videoId}`);
   }
 
-  uploadVideo(video: VideoUploadInput): Observable<ApiResponse<VideoDetails>> {
-    const formData = new FormData();
-    formData.append('title', video.title);
-    formData.append('description', video.description);
-    formData.append('videoFile', video.videoFile);
-    formData.append('thumbnail', video.thumbnail);
-
+  uploadVideo(formData: FormData): Observable<ApiResponse<VideoDetails>> {
     return this.http.post<ApiResponse<VideoDetails>>(this.videosApiUrl, formData);
   }
 }

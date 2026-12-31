@@ -117,16 +117,25 @@ describe('Videos', () => {
     request.flush({ data: { _id: 'video-id' } });
   });
 
+  it('toggles a video like', () => {
+    service.toggleLike('video-id').subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/videos/toggleLike/video-id',
+    );
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({});
+    request.flush({ success: true, message: 'Liked video successfully' });
+  });
+
   it('updates a video using multipart form data', () => {
     const thumbnail = new File(['image content'], 'thumbnail.jpg', { type: 'image/jpeg' });
+    const formData = new FormData();
+    formData.append('title', 'Updated title');
+    formData.append('description', 'Updated description');
+    formData.append('thumbnail', thumbnail);
 
-    service
-      .updateVideo('video-id', {
-        title: 'Updated title',
-        description: 'Updated description',
-        thumbnail,
-      })
-      .subscribe();
+    service.updateVideo('video-id', formData).subscribe();
 
     const request = httpTestingController.expectOne('http://localhost:8000/api/v1/videos/video-id');
     expect(request.request.method).toBe('PATCH');
@@ -148,15 +157,13 @@ describe('Videos', () => {
   it('uploads video details and files as multipart form data', () => {
     const videoFile = new File(['video content'], 'video.mp4', { type: 'video/mp4' });
     const thumbnail = new File(['image content'], 'thumbnail.jpg', { type: 'image/jpeg' });
+    const formData = new FormData();
+    formData.append('title', 'A video');
+    formData.append('description', 'A video description');
+    formData.append('videoFile', videoFile);
+    formData.append('thumbnail', thumbnail);
 
-    service
-      .uploadVideo({
-        title: 'A video',
-        description: 'A video description',
-        videoFile,
-        thumbnail,
-      })
-      .subscribe();
+    service.uploadVideo(formData).subscribe();
 
     const request = httpTestingController.expectOne('http://localhost:8000/api/v1/videos');
     expect(request.request.method).toBe('POST');

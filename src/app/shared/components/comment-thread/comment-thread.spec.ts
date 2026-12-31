@@ -11,6 +11,7 @@ describe('CommentThread', () => {
   let createComment: ReturnType<typeof vi.fn>;
   let updateComment: ReturnType<typeof vi.fn>;
   let deleteComment: ReturnType<typeof vi.fn>;
+  let toggleLike: ReturnType<typeof vi.fn>;
 
   const ownComment = {
     _id: 'own-comment',
@@ -41,6 +42,7 @@ describe('CommentThread', () => {
         of({ data: { ...ownComment, _id: 'new-comment', content: 'Edited comment' } }),
       );
     deleteComment = vi.fn().mockReturnValue(of({ success: true }));
+    toggleLike = vi.fn().mockReturnValue(of({ message: 'Liked comment successfully' }));
 
     await TestBed.configureTestingModule({
       imports: [CommentThread],
@@ -51,7 +53,7 @@ describe('CommentThread', () => {
         },
         {
           provide: Comments,
-          useValue: { getComments, createComment, updateComment, deleteComment },
+          useValue: { getComments, createComment, updateComment, deleteComment, toggleLike },
         },
       ],
     }).compileComponents();
@@ -114,5 +116,24 @@ describe('CommentThread', () => {
 
     expect(updateComment).toHaveBeenCalledWith('new-comment', 'Edited comment');
     expect(compiled.textContent).toContain('Edited comment');
+  });
+
+  it('toggles a comment like and reflects the server result', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    const likeButton = compiled.querySelector<HTMLButtonElement>('.like-button');
+
+    likeButton?.click();
+    fixture.detectChanges();
+
+    expect(toggleLike).toHaveBeenCalledWith('own-comment');
+    expect(likeButton?.getAttribute('aria-pressed')).toBe('true');
+    expect(likeButton?.textContent).toContain('Liked');
+
+    toggleLike.mockReturnValueOnce(of({ message: 'Like removed successfully' }));
+    likeButton?.click();
+    fixture.detectChanges();
+
+    expect(likeButton?.getAttribute('aria-pressed')).toBe('false');
+    expect(likeButton?.textContent).toContain('Like');
   });
 });

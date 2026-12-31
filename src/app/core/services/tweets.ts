@@ -33,6 +33,10 @@ export class Tweets {
     return this.http.get<ApiResponse<Tweet[]>>(`${this.tweetsApiUrl}/${userId}`);
   }
 
+  toggleLike(tweetId: string): Observable<ApiResponse<unknown>> {
+    return this.http.post<ApiResponse<unknown>>(`${this.tweetsApiUrl}/toggleLike/${tweetId}`, {});
+  }
+
   updateTweet(tweetId: string, rawContent: string): Observable<ApiResponse<Tweet>> {
     return this.http.patch<ApiResponse<Tweet>>(`${this.tweetsApiUrl}/${tweetId}`, { rawContent });
   }

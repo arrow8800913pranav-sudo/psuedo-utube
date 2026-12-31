@@ -40,6 +40,27 @@
             {{ currentVideo.createdAt | date: 'MMMM d, y' }}
           </time>
         </p>
+        <button
+          type="button"
+          class="like-button"
+          [class.liked]="videoLiked() === true"
+          [disabled]="likingVideo()"
+          [attr.aria-pressed]="videoLiked()"
+          [attr.aria-label]="videoLiked() ? 'Unlike video' : 'Like video'"
+          (click)="toggleVideoLike()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">thumb_up</span>
+          @if (likingVideo()) {
+            Updating…
+          } @else if (videoLiked()) {
+            Liked
+          } @else {
+            Like
+          }
+        </button>
+        @if (likeErrorMessage()) {
+          <p class="channel-action-error" role="alert">{{ likeErrorMessage() }}</p>
+        }
         @if (channel(); as ownerChannel) {
           <div class="owner-channel">
             <a

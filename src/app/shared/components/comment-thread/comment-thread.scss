@@ -187,6 +187,31 @@ button:focus-visible {
   cursor: pointer;
 }
 
+.like-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0.15rem 0;
+  border: 0;
+  background: transparent;
+  color: #495873;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.like-button:hover:not(:disabled),
+.like-button.liked {
+  color: #34439e;
+}
+
+.like-button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
 .text-action:hover:not(:disabled) {
   text-decoration: underline;
 }

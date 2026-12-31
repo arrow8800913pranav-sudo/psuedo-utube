@@ -26,6 +26,9 @@ export class CommentThread implements OnInit {
   protected readonly editingCommentId = signal<string | null>(null);
   protected readonly confirmingDeleteId = signal<string | null>(null);
   protected readonly errorMessage = signal('');
+  protected readonly commentLikeStates = signal<Record<string, boolean>>({});
+  protected readonly likingCommentIds = signal<Set<string>>(new Set());
+  protected readonly likeErrorMessage = signal('');
   protected readonly loadError = signal(false);
   protected readonly newCommentForm = new FormGroup({
     content: new FormControl('', {
@@ -144,6 +147,44 @@ export class CommentThread implements OnInit {
     return comment.owner?._id === this.auth.currentUser()?._id;
   }
 
+  protected isCommentLiked(commentId: string): boolean | null {
+    return this.commentLikeStates()[commentId] ?? null;
+  }
+
+  protected isLikingComment(commentId: string): boolean {
+    return this.likingCommentIds().has(commentId);
+  }
+
+  protected toggleCommentLike(commentId: string): void {
+    if (this.isLikingComment(commentId)) {
+      return;
+    }
+
+    this.likingCommentIds.update((ids) => new Set(ids).add(commentId));
+    this.likeErrorMessage.set('');
+    this.commentsService.toggleLike(commentId).subscribe({
+      next: ({ message }) => {
+        this.commentLikeStates.update((states) => ({
+          ...states,
+          [commentId]: message.startsWith('Liked '),
+        }));
+        this.likingCommentIds.update((ids) => {
+          const nextIds = new Set(ids);
+          nextIds.delete(commentId);
+          return nextIds;
+        });
+      },
+      error: (error: unknown) => {
+        this.likeErrorMessage.set(this.getLikeErrorMessage(error));
+        this.likingCommentIds.update((ids) => {
+          const nextIds = new Set(ids);
+          nextIds.delete(commentId);
+          return nextIds;
+        });
+      },
+    });
+  }
+
   protected getErrorMessage(error: unknown): string {
     if (error instanceof HttpErrorResponse && error.status === 0) {
       return 'Unable to reach the server. Check your connection and try again.';
@@ -160,6 +201,24 @@ export class CommentThread implements OnInit {
     }
 
     return 'Comments are unavailable right now. Please try again.';
+  }
+
+  private getLikeErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse && error.status === 0) {
+      return 'Unable to update this like. Check your connection and try again.';
+    }
+
+    if (
+      error instanceof HttpErrorResponse &&
+      typeof error.error === 'object' &&
+      error.error !== null &&
+      'message' in error.error &&
+      typeof error.error.message === 'string'
+    ) {
+      return error.error.message;
+    }
+
+    return 'Unable to update this like right now. Please try again.';
   }
 
   private loadComments(): void {

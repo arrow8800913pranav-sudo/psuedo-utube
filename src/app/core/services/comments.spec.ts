@@ -56,4 +56,15 @@ describe('Comments', () => {
     expect(deleteRequest.request.method).toBe('DELETE');
     deleteRequest.flush({ success: true });
   });
+
+  it('toggles a comment like', () => {
+    service.toggleLike('comment-id').subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/comments/toggleLike/comment-id',
+    );
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({});
+    request.flush({ success: true, message: 'Liked comment successfully' });
+  });
 });

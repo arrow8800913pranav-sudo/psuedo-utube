@@ -43,4 +43,11 @@ export class Comments {
   deleteComment(commentId: string): Observable<ApiResponse<unknown>> {
     return this.http.delete<ApiResponse<unknown>>(`${this.commentsApiUrl}/${commentId}`);
   }
+
+  toggleLike(commentId: string): Observable<ApiResponse<unknown>> {
+    return this.http.post<ApiResponse<unknown>>(
+      `${this.commentsApiUrl}/toggleLike/${commentId}`,
+      {},
+    );
+  }
 }

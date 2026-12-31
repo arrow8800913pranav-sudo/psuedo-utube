@@ -145,10 +145,10 @@ describe('UploadDialog edit mode', () => {
       ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     fixture.detectChanges();
 
-    expect(updateVideo).toHaveBeenCalledWith('video-id', {
-      title: 'Changed title',
-      description: 'Existing description',
-    });
+    expect(updateVideo).toHaveBeenCalledWith('video-id', expect.any(FormData));
+    const formData = updateVideo.mock.calls[0]?.[1] as FormData | undefined;
+    expect(formData?.get('title')).toBe('Changed title');
+    expect(formData?.get('description')).toBe('Existing description');
     expect(closeDialog).toHaveBeenCalledWith(expect.objectContaining({ action: 'updated' }));
   });
 

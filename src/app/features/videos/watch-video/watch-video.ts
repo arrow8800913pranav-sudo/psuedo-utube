@@ -28,6 +28,9 @@ export class WatchVideo implements OnInit {
   protected readonly errorMessage = signal('');
   protected readonly channelErrorMessage = signal('');
   protected readonly subscriptionErrorMessage = signal('');
+  protected readonly videoLiked = signal<boolean | null>(null);
+  protected readonly likingVideo = signal(false);
+  protected readonly likeErrorMessage = signal('');
 
   ngOnInit(): void {
     const videoId = this.route.snapshot.paramMap.get('videoId');
@@ -87,11 +90,32 @@ export class WatchVideo implements OnInit {
     });
   }
 
+  protected toggleVideoLike(): void {
+    const video = this.video();
+    if (!video || this.likingVideo()) {
+      return;
+    }
+
+    this.likingVideo.set(true);
+    this.likeErrorMessage.set('');
+    this.videosService.toggleLike(video._id).subscribe({
+      next: ({ message }) => {
+        this.videoLiked.set(message.startsWith('Liked '));
+        this.likingVideo.set(false);
+      },
+      error: (error: unknown) => {
+        this.likeErrorMessage.set(this.getLikeErrorMessage(error));
+        this.likingVideo.set(false);
+      },
+    });
+  }
+
   private loadVideo(videoId: string): void {
     this.loading.set(true);
     this.errorMessage.set('');
     this.channel.set(null);
     this.channelErrorMessage.set('');
+    this.videoLiked.set(null);
     this.videosService.getPublishedVideo(videoId).subscribe({
       next: ({ data }) => {
         this.video.set(data);
@@ -137,5 +161,23 @@ export class WatchVideo implements OnInit {
     }
 
     return 'Channel information is unavailable right now. Please try again.';
+  }
+
+  private getLikeErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse && error.status === 0) {
+      return 'Unable to update this like. Check your connection and try again.';
+    }
+
+    if (
+      error instanceof HttpErrorResponse &&
+      typeof error.error === 'object' &&
+      error.error !== null &&
+      'message' in error.error &&
+      typeof error.error.message === 'string'
+    ) {
+      return error.error.message;
+    }
+
+    return 'Unable to update this like right now. Please try again.';
   }
 }

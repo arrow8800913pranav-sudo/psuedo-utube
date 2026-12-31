@@ -15,6 +15,7 @@ import type { Tweet } from '../../../core/models/tweet.model';
 import type {
   PublishedVideo,
   VideoDetails,
+  VideoUpdateInput,
   VideoUploadInput,
 } from '../../../core/models/video.model';
 import { Tweets } from '../../../core/services/tweets';
@@ -221,27 +222,37 @@ export class UploadDialog {
 
     this.uploading.set(true);
     this.uploadError.set('');
-    this.videosService
-      .updateVideo(video._id, {
-        title: title.value.trim(),
-        description: description.value.trim(),
-        ...(thumbnailFile ? { thumbnail: thumbnailFile } : {}),
-      })
-      .subscribe({
-        next: ({ data }) => {
-          this.snackBar.open('Your video was updated.', 'Dismiss', {
-            duration: 4500,
-            horizontalPosition: 'end',
-            verticalPosition: 'top',
-            panelClass: ['app-toast', 'app-toast-success'],
-          });
-          this.dialogRef.close({ action: 'updated', video: data } satisfies UploadDialogResult);
-        },
-        error: (error: unknown) => {
-          this.uploading.set(false);
-          this.uploadError.set(this.getSubmissionErrorMessage(error, 'video'));
-        },
-      });
+    const videoUpdate: VideoUpdateInput = {
+      title: title.value.trim(),
+      description: description.value.trim(),
+      ...(thumbnailFile ? { thumbnail: thumbnailFile } : {}),
+    };
+    const formData = new FormData();
+    if (videoUpdate.title !== undefined) {
+      formData.append('title', videoUpdate.title);
+    }
+    if (videoUpdate.description !== undefined) {
+      formData.append('description', videoUpdate.description);
+    }
+    if (videoUpdate.thumbnail) {
+      formData.append('thumbnail', videoUpdate.thumbnail);
+    }
+
+    this.videosService.updateVideo(video._id, formData).subscribe({
+      next: ({ data }) => {
+        this.snackBar.open('Your video was updated.', 'Dismiss', {
+          duration: 4500,
+          horizontalPosition: 'end',
+          verticalPosition: 'top',
+          panelClass: ['app-toast', 'app-toast-success'],
+        });
+        this.dialogRef.close({ action: 'updated', video: data } satisfies UploadDialogResult);
+      },
+      error: (error: unknown) => {
+        this.uploading.set(false);
+        this.uploadError.set(this.getSubmissionErrorMessage(error, 'video'));
+      },
+    });
   }
 
   private submitVideo(): void {
@@ -271,10 +282,15 @@ export class UploadDialog {
       videoFile,
       thumbnail: thumbnailFile,
     };
+    const formData = new FormData();
+    formData.append('title', video.title);
+    formData.append('description', video.description);
+    formData.append('videoFile', video.videoFile);
+    formData.append('thumbnail', video.thumbnail);
     this.uploading.set(true);
     this.uploadError.set('');
 
-    this.videosService.uploadVideo(video).subscribe({
+    this.videosService.uploadVideo(formData).subscribe({
       next: ({ data }) => {
         this.uploading.set(false);
         this.snackBar.open('Your video was uploaded.', 'Dismiss', {

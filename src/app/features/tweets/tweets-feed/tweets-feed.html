@@ -81,6 +81,9 @@
           <button type="button" (click)="retry()">Retry</button>
         </div>
       }
+      @if (likeErrorMessage()) {
+        <p class="tweet-action-error" role="alert">{{ likeErrorMessage() }}</p>
+      }
       <div class="tweet-list" aria-label="Tweets">
         @for (tweet of tweets(); track tweet._id) {
           <article class="tweet-card">
@@ -112,18 +115,41 @@
                 </div>
               </header>
               <p class="tweet-text">{{ tweet.content }}</p>
-              <button
-                type="button"
-                class="tweet-comments-toggle"
-                [attr.aria-expanded]="activeCommentTweetId() === tweet._id"
-                [attr.aria-controls]="
-                  activeCommentTweetId() === tweet._id ? 'tweet-comments-' + tweet._id : null
-                "
-                (click)="toggleComments(tweet._id)"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">mode_comment</span>
-                {{ activeCommentTweetId() === tweet._id ? 'Hide comments' : 'Comments' }}
-              </button>
+              <div class="tweet-actions">
+                <button
+                  type="button"
+                  class="tweet-like-button"
+                  [class.liked]="isTweetLiked(tweet._id) === true"
+                  [disabled]="isLikingTweet(tweet._id)"
+                  [attr.aria-pressed]="isTweetLiked(tweet._id)"
+                  [attr.aria-label]="
+                    (isTweetLiked(tweet._id) ? 'Unlike tweet by ' : 'Like tweet by ') +
+                    (tweet.ownerDetails?.username ?? 'Creator')
+                  "
+                  (click)="toggleTweetLike(tweet._id)"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">thumb_up</span>
+                  @if (isLikingTweet(tweet._id)) {
+                    Updating…
+                  } @else if (isTweetLiked(tweet._id)) {
+                    Liked
+                  } @else {
+                    Like
+                  }
+                </button>
+                <button
+                  type="button"
+                  class="tweet-comments-toggle"
+                  [attr.aria-expanded]="activeCommentTweetId() === tweet._id"
+                  [attr.aria-controls]="
+                    activeCommentTweetId() === tweet._id ? 'tweet-comments-' + tweet._id : null
+                  "
+                  (click)="toggleComments(tweet._id)"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">mode_comment</span>
+                  {{ activeCommentTweetId() === tweet._id ? 'Hide comments' : 'Comments' }}
+                </button>
+              </div>
               @if (activeCommentTweetId() === tweet._id) {
                 <div class="tweet-comments" [id]="'tweet-comments-' + tweet._id">
                   <app-comment-thread targetType="tweet" [targetId]="tweet._id" />

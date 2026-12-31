@@ -11,6 +11,7 @@ describe('WatchVideo', () => {
   let component: WatchVideo;
   let fixture: ComponentFixture<WatchVideo>;
   let toggleSubscription: ReturnType<typeof vi.fn>;
+  let toggleLike: ReturnType<typeof vi.fn>;
   let getPublishedVideo: ReturnType<typeof vi.fn>;
   const channel = {
     _id: 'channel-id',
@@ -24,6 +25,7 @@ describe('WatchVideo', () => {
 
   beforeEach(async () => {
     toggleSubscription = vi.fn().mockReturnValue(of({ success: true }));
+    toggleLike = vi.fn().mockReturnValue(of({ message: 'Liked video successfully' }));
     getPublishedVideo = vi.fn().mockReturnValue(
       of({
         data: {
@@ -66,7 +68,7 @@ describe('WatchVideo', () => {
           },
         },
         { provide: Subscriptions, useValue: { toggleSubscription } },
-        { provide: Videos, useValue: { getPublishedVideo } },
+        { provide: Videos, useValue: { getPublishedVideo, toggleLike } },
       ],
     }).compileComponents();
 
@@ -95,5 +97,24 @@ describe('WatchVideo', () => {
     expect(toggleSubscription).toHaveBeenCalledWith('channel-id');
     expect(compiled.querySelector('button.subscribe-button')?.textContent).toContain('Subscribed');
     expect(compiled.textContent).toContain('25 subscribers');
+  });
+
+  it('toggles the video like and reflects the server result', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    const likeButton = compiled.querySelector<HTMLButtonElement>('.like-button');
+
+    likeButton?.click();
+    fixture.detectChanges();
+
+    expect(toggleLike).toHaveBeenCalledWith('video-id');
+    expect(likeButton?.getAttribute('aria-pressed')).toBe('true');
+    expect(likeButton?.textContent).toContain('Liked');
+
+    toggleLike.mockReturnValueOnce(of({ message: 'Like removed successfully' }));
+    likeButton?.click();
+    fixture.detectChanges();
+
+    expect(likeButton?.getAttribute('aria-pressed')).toBe('false');
+    expect(likeButton?.textContent).toContain('Like');
   });
 });
