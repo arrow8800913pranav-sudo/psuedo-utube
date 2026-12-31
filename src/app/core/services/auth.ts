@@ -4,7 +4,7 @@ import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import type { ApiResponse } from '../models/api-response.model';
 import type { LoginCredentials, LoginData } from '../models/auth.model';
-import type { RegisteredUser } from '../models/user.model';
+import type { ChannelDetails, RegisteredUser } from '../models/user.model';
 import { SKIP_SESSION_RENEWAL } from '../interceptors/session-renewal-context';
 
 @Service()
@@ -27,6 +27,12 @@ export class Auth {
         context: new HttpContext().set(SKIP_SESSION_RENEWAL, true),
       })
       .pipe(tap((response) => this.currentUser.set(response.data)));
+  }
+
+  getChannelDetails(username: string): Observable<ApiResponse<ChannelDetails>> {
+    return this.http.get<ApiResponse<ChannelDetails>>(
+      `${this.usersApiUrl}/${encodeURIComponent(username)}`,
+    );
   }
 
   renewSession(): Observable<ApiResponse<Pick<LoginData, 'accessToken' | 'refreshToken'>>> {

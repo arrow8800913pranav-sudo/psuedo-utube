@@ -80,6 +80,26 @@ describe('Auth', () => {
     expect(service.currentUser()?.username).toBe('example');
   });
 
+  it('loads channel details by username', () => {
+    service.getChannelDetails('example creator').subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/users/example%20creator',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      data: {
+        _id: 'channel-id',
+        username: 'example creator',
+        fullname: 'Example Creator',
+        avatar: { url: 'https://example.com/avatar.png' },
+        subscribersCount: 3,
+        subscribedToCount: 1,
+        isSubscribed: false,
+      },
+    });
+  });
+
   it('posts to the refresh-token endpoint without triggering renewal recursively', () => {
     service.renewSession().subscribe();
 

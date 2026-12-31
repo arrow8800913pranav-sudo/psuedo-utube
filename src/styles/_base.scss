@@ -43,6 +43,31 @@ body {
   box-sizing: border-box;
 }
 
+.video-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 0.65rem;
+  border: 1px solid #e3e7ef;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 1rem rgb(35 48 73 / 8%);
+}
+
+.video-card:hover {
+  border-color: #cbd3df;
+  box-shadow: 0 0.4rem 1.25rem rgb(35 48 73 / 11%);
+}
+
+.video-card-title {
+  display: -webkit-box;
+  min-height: 2.8em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 :focus-visible {
   outline: 3px solid var(--app-focus);
   outline-offset: 3px;
