@@ -1,31 +1,41 @@
 <form [formGroup]="uploadForm" (ngSubmit)="submit()" novalidate>
-  <h2 mat-dialog-title>{{ contentType() === 'video' ? 'Upload video' : 'Write a tweet' }}</h2>
+  <h2 mat-dialog-title>
+    {{ isEditMode() ? 'Edit video' : contentType() === 'video' ? 'Upload video' : 'Write a tweet' }}
+  </h2>
   <mat-dialog-content>
-    <div class="content-type-selector" role="group" aria-label="Choose what to publish">
-      <button
-        mat-button
-        type="button"
-        [class.is-active]="contentType() === 'video'"
-        [attr.aria-pressed]="contentType() === 'video'"
-        [disabled]="uploading()"
-        (click)="setContentType('video')"
-      >
-        Video
-      </button>
-      <button
-        mat-button
-        type="button"
-        [class.is-active]="contentType() === 'tweet'"
-        [attr.aria-pressed]="contentType() === 'tweet'"
-        [disabled]="uploading()"
-        (click)="setContentType('tweet')"
-      >
-        Tweet
-      </button>
-    </div>
+    @if (!isEditMode()) {
+      <div class="content-type-selector" role="group" aria-label="Choose what to publish">
+        <button
+          mat-button
+          type="button"
+          [class.is-active]="contentType() === 'video'"
+          [attr.aria-pressed]="contentType() === 'video'"
+          [disabled]="uploading()"
+          (click)="setContentType('video')"
+        >
+          Video
+        </button>
+        <button
+          mat-button
+          type="button"
+          [class.is-active]="contentType() === 'tweet'"
+          [attr.aria-pressed]="contentType() === 'tweet'"
+          [disabled]="uploading()"
+          (click)="setContentType('tweet')"
+        >
+          Tweet
+        </button>
+      </div>
+    }
 
     @if (contentType() === 'video') {
-      <p class="intro">Add details and choose your video files to publish.</p>
+      <p class="intro">
+        {{
+          isEditMode()
+            ? 'Update the video details or remove this video.'
+            : 'Add details and choose your video files to publish.'
+        }}
+      </p>
 
       <div class="form-field">
         <label for="video-title">Title</label>
@@ -35,7 +45,9 @@
           formControlName="title"
           required
           autocomplete="off"
-          [attr.aria-invalid]="uploadForm.controls.title.invalid && uploadForm.controls.title.touched"
+          [attr.aria-invalid]="
+            uploadForm.controls.title.invalid && uploadForm.controls.title.touched
+          "
           [attr.aria-describedby]="
             uploadForm.controls.title.invalid && uploadForm.controls.title.touched
               ? 'title-error'
@@ -82,13 +94,14 @@
 
       <div class="form-field">
         <span class="field-label" id="video-file-label">Video file</span>
-        <label class="file-picker">
-          <span>Choose video</span>
+        <label class="file-picker" [class.is-disabled]="isEditMode()">
+          <span>{{ isEditMode() ? 'Video file (disabled)' : 'Choose video' }}</span>
           <input
             id="video-file"
             type="file"
             accept="video/*"
             aria-labelledby="video-file-label"
+            [disabled]="isEditMode()"
             [attr.aria-invalid]="!!videoFileError()"
             [attr.aria-describedby]="
               videoFileError() ? 'video-file-help video-file-error' : 'video-file-help'
@@ -96,7 +109,18 @@
             (change)="selectVideoFile($event)"
           />
         </label>
-        <span class="field-help" id="video-file-help">Select a video from your device.</span>
+        <span class="field-help" id="video-file-help">
+          {{
+            isEditMode()
+              ? 'The video file cannot be replaced while editing.'
+              : 'Select a video from your device.'
+          }}
+        </span>
+        @if (editVideoData(); as video) {
+          <a class="current-video" [href]="video.videoFile.url" target="_blank" rel="noreferrer">
+            View current video
+          </a>
+        }
         @if (videoFile()) {
           <span class="selected-file" aria-live="polite">{{ videoFile()?.name }}</span>
         }
@@ -107,8 +131,15 @@
 
       <div class="form-field">
         <span class="field-label" id="thumbnail-file-label">Thumbnail image</span>
+        @if (editVideoData(); as video) {
+          <img
+            class="current-thumbnail"
+            [src]="video.thumbnail.url"
+            alt="Current video thumbnail"
+          />
+        }
         <label class="file-picker">
-          <span>Choose thumbnail</span>
+          <span>{{ isEditMode() ? 'Replace thumbnail (optional)' : 'Choose thumbnail' }}</span>
           <input
             id="thumbnail-file"
             type="file"
@@ -123,9 +154,13 @@
             (change)="selectThumbnailFile($event)"
           />
         </label>
-        <span class="field-help" id="thumbnail-file-help"
-          >Select an image to represent your video.</span
-        >
+        <span class="field-help" id="thumbnail-file-help">
+          {{
+            isEditMode()
+              ? 'Leave empty to keep the current thumbnail.'
+              : 'Select an image to represent your video.'
+          }}
+        </span>
         @if (thumbnailFile()) {
           <span class="selected-file" aria-live="polite">{{ thumbnailFile()?.name }}</span>
         }
@@ -174,15 +209,62 @@
     @if (uploadError()) {
       <p class="upload-error" role="alert">{{ uploadError() }}</p>
     }
+    @if (confirmingDelete()) {
+      <div class="delete-confirmation" role="alert">
+        <p>This permanently deletes the video and cannot be undone.</p>
+        <p>Are you sure you want to continue?</p>
+      </div>
+    }
   </mat-dialog-content>
-  <mat-dialog-actions align="end">
-    <button mat-button type="button" mat-dialog-close [disabled]="uploading()">Cancel</button>
-    <button mat-flat-button type="submit" [disabled]="uploading()">
-      {{
-        uploading()
-          ? (contentType() === 'video' ? 'Uploading…' : 'Posting…')
-          : (contentType() === 'video' ? 'Upload video' : 'Post tweet')
-      }}
-    </button>
+  <mat-dialog-actions class="dialog-actions">
+    @if (isEditMode()) {
+      <div class="delete-actions">
+        @if (confirmingDelete()) {
+          <button
+            mat-button
+            type="button"
+            class="delete-video-button"
+            (click)="deleteVideo()"
+            [disabled]="uploading()"
+          >
+            {{ uploading() ? 'Deleting…' : 'Delete permanently' }}
+          </button>
+        } @else {
+          <button
+            mat-button
+            type="button"
+            class="delete-video-button"
+            (click)="requestDelete()"
+            [disabled]="uploading()"
+          >
+            Delete video
+          </button>
+        }
+      </div>
+    }
+    <div class="form-actions">
+      @if (confirmingDelete()) {
+        <button mat-button type="button" (click)="cancelDelete()" [disabled]="uploading()">
+          Keep video
+        </button>
+      } @else {
+        <button mat-button type="button" mat-dialog-close [disabled]="uploading()">Cancel</button>
+        <button mat-flat-button type="submit" [disabled]="uploading()">
+          {{
+            uploading()
+              ? isEditMode()
+                ? 'Saving…'
+                : contentType() === 'video'
+                  ? 'Uploading…'
+                  : 'Posting…'
+              : isEditMode()
+                ? 'Save changes'
+                : contentType() === 'video'
+                  ? 'Upload video'
+                  : 'Post tweet'
+          }}
+        </button>
+      }
+    </div>
   </mat-dialog-actions>
 </form>

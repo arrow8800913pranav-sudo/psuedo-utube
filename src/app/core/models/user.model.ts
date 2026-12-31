@@ -12,3 +12,14 @@ export interface RegisteredUser {
   avatar: UserMedia;
   coverImage?: UserMedia | null;
 }
+
+export interface ChannelDetails {
+  _id: string;
+  username: string;
+  fullname: string;
+  avatar: UserMedia;
+  coverImage?: UserMedia | null;
+  subscribersCount: number;
+  subscribedToCount: number;
+  isSubscribed: boolean;
+}

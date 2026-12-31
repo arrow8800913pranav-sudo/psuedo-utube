@@ -1,8 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import {
+  MAT_DIALOG_DATA,
   MatDialogActions,
   MatDialogClose,
   MatDialogContent,
@@ -10,11 +11,22 @@ import {
   MatDialogTitle,
 } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import type { VideoUploadInput } from '../../../core/models/video.model';
+import type {
+  PublishedVideo,
+  VideoDetails,
+  VideoUploadInput,
+} from '../../../core/models/video.model';
 import { Tweets } from '../../../core/services/tweets';
 import { Videos } from '../../../core/services/videos';
 
 type ContentType = 'video' | 'tweet';
+
+export interface UploadDialogData {
+  mode: 'edit';
+  video: PublishedVideo;
+}
+
+export type UploadDialogResult = { action: 'updated'; video: VideoDetails } | { action: 'deleted' };
 
 @Component({
   imports: [
@@ -35,12 +47,25 @@ export class UploadDialog {
   private readonly snackBar = inject(MatSnackBar);
   private readonly tweetsService = inject(Tweets);
   private readonly videosService = inject(Videos);
+  protected readonly dialogData = inject<UploadDialogData | null>(MAT_DIALOG_DATA, {
+    optional: true,
+  });
 
   protected readonly uploadForm = this.formBuilder.nonNullable.group({
-    title: ['', [Validators.required, Validators.pattern(/\S/)]],
-    description: ['', [Validators.required, Validators.pattern(/\S/)]],
+    title: [
+      this.dialogData?.mode === 'edit' ? this.dialogData.video.title : '',
+      [Validators.required, Validators.pattern(/\S/)],
+    ],
+    description: [
+      this.dialogData?.mode === 'edit' ? this.dialogData.video.description : '',
+      [Validators.required, Validators.pattern(/\S/)],
+    ],
     rawContent: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(500)]],
   });
+  protected readonly isEditMode = computed(() => this.dialogData?.mode === 'edit');
+  protected readonly editVideoData = computed(() =>
+    this.dialogData?.mode === 'edit' ? this.dialogData.video : null,
+  );
   protected readonly contentType = signal<ContentType>('video');
   protected readonly videoFile = signal<File | null>(null);
   protected readonly thumbnailFile = signal<File | null>(null);
@@ -48,6 +73,7 @@ export class UploadDialog {
   protected readonly thumbnailFileError = signal('');
   protected readonly uploadError = signal('');
   protected readonly uploading = signal(false);
+  protected readonly confirmingDelete = signal(false);
 
   protected setContentType(contentType: ContentType): void {
     this.contentType.set(contentType);
@@ -83,12 +109,93 @@ export class UploadDialog {
   }
 
   protected submit(): void {
+    if (this.isEditMode()) {
+      this.updateVideo();
+      return;
+    }
+
     if (this.contentType() === 'tweet') {
       this.submitTweet();
       return;
     }
 
     this.submitVideo();
+  }
+
+  protected requestDelete(): void {
+    this.confirmingDelete.set(true);
+    this.uploadError.set('');
+  }
+
+  protected cancelDelete(): void {
+    this.confirmingDelete.set(false);
+  }
+
+  protected deleteVideo(): void {
+    const video = this.editVideoData();
+    if (!video || this.uploading()) {
+      return;
+    }
+
+    this.uploading.set(true);
+    this.uploadError.set('');
+    this.videosService.deleteVideo(video._id).subscribe({
+      next: () => {
+        this.snackBar.open('Your video was deleted.', 'Dismiss', {
+          duration: 4500,
+          horizontalPosition: 'end',
+          verticalPosition: 'top',
+          panelClass: ['app-toast', 'app-toast-success'],
+        });
+        this.dialogRef.close({ action: 'deleted' } satisfies UploadDialogResult);
+      },
+      error: (error: unknown) => {
+        this.uploading.set(false);
+        this.uploadError.set(this.getSubmissionErrorMessage(error, 'video'));
+      },
+    });
+  }
+
+  private updateVideo(): void {
+    const video = this.editVideoData();
+    const { title, description } = this.uploadForm.controls;
+    title.markAsTouched();
+    description.markAsTouched();
+    const thumbnailFile = this.thumbnailFile();
+    if (
+      !video ||
+      title.invalid ||
+      description.invalid ||
+      this.thumbnailFileError() ||
+      (thumbnailFile && !thumbnailFile.type.startsWith('image/')) ||
+      this.uploading()
+    ) {
+      return;
+    }
+
+    this.uploading.set(true);
+    this.uploadError.set('');
+    this.videosService
+      .updateVideo(video._id, {
+        title: title.value.trim(),
+        description: description.value.trim(),
+        ...(thumbnailFile ? { thumbnail: thumbnailFile } : {}),
+      })
+      .subscribe({
+        next: ({ data }) => {
+          this.snackBar.open('Your video was updated.', 'Dismiss', {
+            duration: 4500,
+            horizontalPosition: 'end',
+            verticalPosition: 'top',
+            panelClass: ['app-toast', 'app-toast-success'],
+          });
+          this.dialogRef.close({ action: 'updated', video: data } satisfies UploadDialogResult);
+        },
+        error: (error: unknown) => {
+          this.uploading.set(false);
+          this.uploadError.set(this.getSubmissionErrorMessage(error, 'video'));
+        },
+      });
   }
 
   private submitVideo(): void {

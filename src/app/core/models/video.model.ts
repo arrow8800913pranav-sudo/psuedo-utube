@@ -17,6 +17,7 @@ export interface PublishedVideo {
   thumbnail: VideoMedia;
   duration: number;
   views: number;
+  isPublished?: boolean;
   createdAt: string;
   ownerDetails: VideoOwner;
 }
@@ -30,6 +31,7 @@ export interface VideoDetails {
   duration: number;
   views: number;
   createdAt: string;
+  ownerDetails?: VideoOwner;
 }
 
 export interface VideoUploadInput {
@@ -37,6 +39,12 @@ export interface VideoUploadInput {
   description: string;
   videoFile: File;
   thumbnail: File;
+}
+
+export interface VideoUpdateInput {
+  title?: string;
+  description?: string;
+  thumbnail?: File;
 }
 
 export interface VideoPage {
@@ -52,6 +60,7 @@ export interface PublishedVideoQuery {
   page: number;
   limit: number;
   query?: string;
+  userId?: string;
   sortBy: VideoSortBy;
   sortType: 'desc';
 }

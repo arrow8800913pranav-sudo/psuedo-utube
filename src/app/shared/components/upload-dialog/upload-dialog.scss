@@ -84,6 +84,13 @@
   font-weight: 500;
 }
 
+.file-picker.is-disabled {
+  border-color: var(--app-border);
+  background: var(--mat-sys-surface-container);
+  color: var(--app-text-muted);
+  cursor: not-allowed;
+}
+
 .file-picker:focus-within {
   outline: 3px solid var(--app-focus);
   outline-offset: 2px;
@@ -96,6 +103,60 @@
   height: 100%;
   opacity: 0;
   cursor: pointer;
+}
+
+.file-picker input:disabled {
+  cursor: not-allowed;
+}
+
+.current-video {
+  width: fit-content;
+  color: var(--app-accent);
+  font-size: var(--app-font-small);
+  font-weight: 650;
+}
+
+.current-thumbnail {
+  width: min(100%, 16rem);
+  max-height: 9rem;
+  border-radius: 0.6rem;
+  object-fit: cover;
+}
+
+.delete-confirmation {
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #e5b9b6;
+  border-radius: 0.65rem;
+  background: #fff7f6;
+  color: #842d28;
+}
+
+.delete-confirmation p {
+  margin: 0;
+}
+
+.delete-confirmation p + p {
+  margin-top: 0.35rem;
+}
+
+.delete-video-button {
+  color: #842d28;
+}
+
+.dialog-actions {
+  justify-content: space-between;
+}
+
+.delete-actions,
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.form-actions {
+  margin-left: auto;
 }
 
 .field-help {

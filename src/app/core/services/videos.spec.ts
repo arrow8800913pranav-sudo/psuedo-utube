@@ -43,12 +43,82 @@ describe('Videos', () => {
     request.flush({ data: { docs: [], page: 2, totalPages: 2, hasNextPage: false } });
   });
 
+  it('requests published videos for a specific channel', () => {
+    service
+      .getPublishedVideos({
+        page: 1,
+        limit: 12,
+        userId: 'channel-id',
+        sortBy: 'createdAt',
+        sortType: 'desc',
+      })
+      .subscribe();
+
+    const request = httpTestingController.expectOne(
+      (request) =>
+        request.url === 'http://localhost:8000/api/v1/videos' &&
+        request.params.get('userId') === 'channel-id',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({ data: { docs: [], page: 1, totalPages: 0, hasNextPage: false } });
+  });
+
+  it('requests the current user channel videos with paging and sorting', () => {
+    service
+      .getMyChannelVideos({
+        page: 2,
+        limit: 12,
+        sortBy: 'views',
+        sortType: 'desc',
+      })
+      .subscribe();
+
+    const request = httpTestingController.expectOne(
+      (request) =>
+        request.url === 'http://localhost:8000/api/v1/videos/my-channel' &&
+        request.params.get('page') === '2' &&
+        request.params.get('limit') === '12' &&
+        request.params.get('sortBy') === 'views' &&
+        request.params.get('sortType') === 'desc',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({ data: { docs: [], page: 2, totalPages: 2, hasNextPage: false } });
+  });
+
   it('requests a published video by id', () => {
     service.getPublishedVideo('video-id').subscribe();
 
     const request = httpTestingController.expectOne('http://localhost:8000/api/v1/videos/video-id');
     expect(request.request.method).toBe('GET');
     request.flush({ data: { _id: 'video-id' } });
+  });
+
+  it('updates a video using multipart form data', () => {
+    const thumbnail = new File(['image content'], 'thumbnail.jpg', { type: 'image/jpeg' });
+
+    service
+      .updateVideo('video-id', {
+        title: 'Updated title',
+        description: 'Updated description',
+        thumbnail,
+      })
+      .subscribe();
+
+    const request = httpTestingController.expectOne('http://localhost:8000/api/v1/videos/video-id');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toBeInstanceOf(FormData);
+    expect(request.request.body.get('title')).toBe('Updated title');
+    expect(request.request.body.get('description')).toBe('Updated description');
+    expect(request.request.body.get('thumbnail')).toBe(thumbnail);
+    request.flush({ data: { _id: 'video-id' } });
+  });
+
+  it('deletes a video by id', () => {
+    service.deleteVideo('video-id').subscribe();
+
+    const request = httpTestingController.expectOne('http://localhost:8000/api/v1/videos/video-id');
+    expect(request.request.method).toBe('DELETE');
+    request.flush({ success: true });
   });
 
   it('uploads video details and files as multipart form data', () => {
