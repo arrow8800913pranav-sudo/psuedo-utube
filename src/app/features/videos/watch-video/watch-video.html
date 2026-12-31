@@ -95,6 +95,7 @@
           <p class="description">{{ currentVideo.description }}</p>
         }
       </article>
+      <app-comment-thread targetType="video" [targetId]="currentVideo._id" />
     }
   </div>
 </section>

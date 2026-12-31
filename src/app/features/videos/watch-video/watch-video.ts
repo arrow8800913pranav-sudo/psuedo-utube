@@ -4,12 +4,13 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import type { ChannelDetails } from '../../../core/models/user.model';
 import type { VideoDetails } from '../../../core/models/video.model';
+import { CommentThread } from '../../../shared/components/comment-thread/comment-thread';
 import { Auth } from '../../../core/services/auth';
 import { Subscriptions } from '../../../core/services/subscriptions';
 import { Videos } from '../../../core/services/videos';
 
 @Component({
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [CommentThread, DatePipe, DecimalPipe, RouterLink],
   selector: 'app-watch-video',
   styleUrl: './watch-video.scss',
   templateUrl: './watch-video.html',
