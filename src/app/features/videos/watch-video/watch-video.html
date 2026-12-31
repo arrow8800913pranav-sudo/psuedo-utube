@@ -40,6 +40,57 @@
             {{ currentVideo.createdAt | date: 'MMMM d, y' }}
           </time>
         </p>
+        @if (channel(); as ownerChannel) {
+          <div class="owner-channel">
+            <a
+              class="owner-avatar-link"
+              [routerLink]="['/channel', ownerChannel.username]"
+              [attr.aria-label]="'Visit ' + ownerChannel.fullname + ' channel'"
+            >
+              @if (ownerChannel.avatar.url) {
+                <img class="owner-avatar" [src]="ownerChannel.avatar.url" alt="" />
+              } @else {
+                <span class="owner-avatar owner-avatar-fallback" aria-hidden="true">
+                  {{ ownerChannel.fullname.charAt(0).toUpperCase() }}
+                </span>
+              }
+            </a>
+            <div class="owner-channel-details">
+              <a class="owner-channel-name" [routerLink]="['/channel', ownerChannel.username]">
+                {{ ownerChannel.fullname }}
+              </a>
+              <p>
+                @{{ ownerChannel.username }}
+                <span aria-hidden="true">·</span>
+                {{ ownerChannel.subscribersCount | number }}
+                {{ ownerChannel.subscribersCount === 1 ? 'subscriber' : 'subscribers' }}
+              </p>
+            </div>
+            @if (!isOwnChannel(ownerChannel)) {
+              <button
+                type="button"
+                class="subscribe-button"
+                [class.subscribed]="ownerChannel.isSubscribed"
+                [disabled]="loadingSubscription()"
+                [attr.aria-pressed]="ownerChannel.isSubscribed"
+                (click)="toggleSubscription()"
+              >
+                @if (loadingSubscription()) {
+                  Updating…
+                } @else if (ownerChannel.isSubscribed) {
+                  Subscribed
+                } @else {
+                  Subscribe
+                }
+              </button>
+            }
+          </div>
+          @if (subscriptionErrorMessage()) {
+            <p class="channel-action-error" role="alert">{{ subscriptionErrorMessage() }}</p>
+          }
+        } @else if (channelErrorMessage()) {
+          <p class="channel-action-error" role="alert">{{ channelErrorMessage() }}</p>
+        }
         @if (currentVideo.description) {
           <p class="description">{{ currentVideo.description }}</p>
         }

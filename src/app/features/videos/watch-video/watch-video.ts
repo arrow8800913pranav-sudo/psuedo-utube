@@ -2,7 +2,10 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import type { ChannelDetails } from '../../../core/models/user.model';
 import type { VideoDetails } from '../../../core/models/video.model';
+import { Auth } from '../../../core/services/auth';
+import { Subscriptions } from '../../../core/services/subscriptions';
 import { Videos } from '../../../core/services/videos';
 
 @Component({
@@ -13,11 +16,17 @@ import { Videos } from '../../../core/services/videos';
 })
 export class WatchVideo implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly auth = inject(Auth);
+  private readonly subscriptionsService = inject(Subscriptions);
   private readonly videosService = inject(Videos);
 
   protected readonly video = signal<VideoDetails | null>(null);
+  protected readonly channel = signal<ChannelDetails | null>(null);
   protected readonly loading = signal(true);
+  protected readonly loadingSubscription = signal(false);
   protected readonly errorMessage = signal('');
+  protected readonly channelErrorMessage = signal('');
+  protected readonly subscriptionErrorMessage = signal('');
 
   ngOnInit(): void {
     const videoId = this.route.snapshot.paramMap.get('videoId');
@@ -39,13 +48,57 @@ export class WatchVideo implements OnInit {
     }
   }
 
+  protected isOwnChannel(channel: ChannelDetails): boolean {
+    return channel._id === this.auth.currentUser()?._id;
+  }
+
+  protected toggleSubscription(): void {
+    const channel = this.channel();
+    if (!channel || this.isOwnChannel(channel) || this.loadingSubscription()) {
+      return;
+    }
+
+    this.loadingSubscription.set(true);
+    this.subscriptionErrorMessage.set('');
+    this.subscriptionsService.toggleSubscription(channel._id).subscribe({
+      next: () => {
+        this.channel.update((currentChannel) => {
+          if (!currentChannel) {
+            return currentChannel;
+          }
+
+          const isSubscribed = !currentChannel.isSubscribed;
+          return {
+            ...currentChannel,
+            isSubscribed,
+            subscribersCount: Math.max(
+              0,
+              currentChannel.subscribersCount + (isSubscribed ? 1 : -1),
+            ),
+          };
+        });
+        this.loadingSubscription.set(false);
+      },
+      error: (error: unknown) => {
+        this.subscriptionErrorMessage.set(this.getChannelErrorMessage(error));
+        this.loadingSubscription.set(false);
+      },
+    });
+  }
+
   private loadVideo(videoId: string): void {
     this.loading.set(true);
     this.errorMessage.set('');
+    this.channel.set(null);
+    this.channelErrorMessage.set('');
     this.videosService.getPublishedVideo(videoId).subscribe({
       next: ({ data }) => {
         this.video.set(data);
         this.loading.set(false);
+        const ownerUsername = data.ownerDetails?.username;
+        if (ownerUsername) {
+          this.loadChannel(ownerUsername);
+        }
       },
       error: (error: unknown) => {
         this.errorMessage.set(
@@ -56,5 +109,32 @@ export class WatchVideo implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  private loadChannel(username: string): void {
+    this.auth.getChannelDetails(username).subscribe({
+      next: ({ data }) => this.channel.set(data),
+      error: (error: unknown) => {
+        this.channelErrorMessage.set(this.getChannelErrorMessage(error));
+      },
+    });
+  }
+
+  private getChannelErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse && error.status === 0) {
+      return 'Unable to reach the server. Check your connection and try again.';
+    }
+
+    if (
+      error instanceof HttpErrorResponse &&
+      typeof error.error === 'object' &&
+      error.error !== null &&
+      'message' in error.error &&
+      typeof error.error.message === 'string'
+    ) {
+      return error.error.message;
+    }
+
+    return 'Channel information is unavailable right now. Please try again.';
   }
 }

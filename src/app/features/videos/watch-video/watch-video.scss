@@ -74,6 +74,96 @@
   color: var(--app-text-muted);
 }
 
+.owner-channel {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 1.25rem;
+  padding: 0.7rem 0.85rem 0.7rem 0.7rem;
+  border: 1px solid #e3e7ef;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.owner-avatar-link {
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+
+.owner-avatar {
+  display: block;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.owner-avatar-fallback {
+  display: grid;
+  place-items: center;
+  background: #e8eaff;
+  color: #384996;
+  font-weight: 700;
+}
+
+.owner-channel-details {
+  min-width: 0;
+}
+
+.owner-channel-name {
+  color: var(--app-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.owner-channel-name:hover,
+.owner-channel-name:focus-visible {
+  color: var(--app-accent);
+  text-decoration: underline;
+}
+
+.owner-channel-details p {
+  margin: 0.2rem 0 0;
+  color: var(--app-text-muted);
+  font-size: 0.85rem;
+}
+
+.subscribe-button {
+  min-height: 2.5rem;
+  margin-left: 0.5rem;
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-radius: 99rem;
+  background: #202b40;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.subscribe-button:hover:not(:disabled) {
+  background: #34415b;
+}
+
+.subscribe-button.subscribed {
+  border: 1px solid #cdd3df;
+  background: #f3f5f9;
+  color: #29364e;
+}
+
+.subscribe-button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.channel-action-error {
+  margin: 0.6rem 0 0;
+  color: #842d28;
+  font-size: 0.9rem;
+}
+
 .description {
   margin-top: 1.5rem;
   padding: 1rem 1.1rem;
