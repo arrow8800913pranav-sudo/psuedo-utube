@@ -56,6 +56,13 @@ export class Auth {
     );
   }
 
+  changePassword(oldPassword: string, newPassword: string): Observable<ApiResponse<unknown>> {
+    return this.http.post<ApiResponse<unknown>>(`${this.usersApiUrl}/change-password`, {
+      oldPassword,
+      newPassword,
+    });
+  }
+
   register(formData: FormData): Observable<ApiResponse<RegisteredUser>> {
     return this.http.post<ApiResponse<RegisteredUser>>(`${this.usersApiUrl}/register`, formData);
   }

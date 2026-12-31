@@ -132,6 +132,20 @@ describe('Auth', () => {
     request.flush({});
   });
 
+  it('posts old and new passwords to the authenticated change-password endpoint', () => {
+    service.changePassword('old-password', 'new-password').subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/users/change-password',
+    );
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      oldPassword: 'old-password',
+      newPassword: 'new-password',
+    });
+    request.flush({});
+  });
+
   it('sends registration fields and files as multipart form data', () => {
     const formData = new FormData();
     const avatar = new File(['avatar'], 'avatar.png', { type: 'image/png' });
