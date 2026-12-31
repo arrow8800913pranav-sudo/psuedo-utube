@@ -1,0 +1,21 @@
+:root {
+  --app-text: #172333;
+  --app-text-muted: #536174;
+  --app-text-subtle: #596579;
+  --app-accent: #3f4fae;
+  --app-accent-hover: #34439e;
+  --app-error: #b42318;
+  --app-success: #246b45;
+  --app-border: #737f90;
+  --app-focus: #9a4b00;
+  --app-font-small: 0.875rem;
+  --app-font-body: 1rem;
+  --app-font-lead: 1.125rem;
+  --app-font-title: 2rem;
+}
+
+.app-toast {
+  --mat-snack-bar-container-color: transparent;
+  --mat-snack-bar-supporting-text-color: #f7f9ff;
+  --mat-snack-bar-button-color: #d7ddff;
+}

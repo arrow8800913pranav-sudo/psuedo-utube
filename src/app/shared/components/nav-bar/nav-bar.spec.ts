@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { By } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
+import { MatMenu } from '@angular/material/menu';
 import { NavBar } from './nav-bar';
 import { UploadDialog } from '../upload-dialog/upload-dialog';
 import { Auth } from '../../../core/services/auth';
@@ -40,6 +42,13 @@ describe('NavBar', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('[aria-label="Main navigation"]')).toBeTruthy();
+  });
+
+  it('sets the profile menu panel class for global item alignment styles', () => {
+    const profileMenu = fixture.debugElement.query(By.directive(MatMenu))
+      .componentInstance as MatMenu;
+
+    expect(profileMenu.panelClass).toContain('nav-bar-profile-menu');
   });
 
   it('navigates to search with the submitted query', () => {
