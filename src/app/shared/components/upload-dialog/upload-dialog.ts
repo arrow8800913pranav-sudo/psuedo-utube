@@ -11,6 +11,7 @@ import {
   MatDialogTitle,
 } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import type { Tweet } from '../../../core/models/tweet.model';
 import type {
   PublishedVideo,
   VideoDetails,
@@ -21,12 +22,13 @@ import { Videos } from '../../../core/services/videos';
 
 type ContentType = 'video' | 'tweet';
 
-export interface UploadDialogData {
-  mode: 'edit';
-  video: PublishedVideo;
-}
+export type UploadDialogData =
+  { mode: 'edit'; video: PublishedVideo } | { mode: 'edit'; tweet: Tweet };
 
-export type UploadDialogResult = { action: 'updated'; video: VideoDetails } | { action: 'deleted' };
+export type UploadDialogResult =
+  | { action: 'updated'; video: VideoDetails }
+  | { action: 'updated'; tweet: Tweet }
+  | { action: 'deleted' };
 
 @Component({
   imports: [
@@ -53,20 +55,35 @@ export class UploadDialog {
 
   protected readonly uploadForm = this.formBuilder.nonNullable.group({
     title: [
-      this.dialogData?.mode === 'edit' ? this.dialogData.video.title : '',
+      this.dialogData?.mode === 'edit' && 'video' in this.dialogData
+        ? this.dialogData.video.title
+        : '',
       [Validators.required, Validators.pattern(/\S/)],
     ],
     description: [
-      this.dialogData?.mode === 'edit' ? this.dialogData.video.description : '',
+      this.dialogData?.mode === 'edit' && 'video' in this.dialogData
+        ? this.dialogData.video.description
+        : '',
       [Validators.required, Validators.pattern(/\S/)],
     ],
-    rawContent: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(500)]],
+    rawContent: [
+      this.dialogData?.mode === 'edit' && 'tweet' in this.dialogData
+        ? this.dialogData.tweet.content
+        : '',
+      [Validators.required, Validators.pattern(/\S/), Validators.maxLength(500)],
+    ],
   });
   protected readonly isEditMode = computed(() => this.dialogData?.mode === 'edit');
-  protected readonly editVideoData = computed(() =>
-    this.dialogData?.mode === 'edit' ? this.dialogData.video : null,
+  protected readonly isEditTweet = computed(
+    () => this.dialogData?.mode === 'edit' && 'tweet' in this.dialogData,
   );
-  protected readonly contentType = signal<ContentType>('video');
+  protected readonly editVideoData = computed(() =>
+    this.dialogData?.mode === 'edit' && 'video' in this.dialogData ? this.dialogData.video : null,
+  );
+  protected readonly editTweetData = computed(() =>
+    this.dialogData?.mode === 'edit' && 'tweet' in this.dialogData ? this.dialogData.tweet : null,
+  );
+  protected readonly contentType = signal<ContentType>(this.isEditTweet() ? 'tweet' : 'video');
   protected readonly videoFile = signal<File | null>(null);
   protected readonly thumbnailFile = signal<File | null>(null);
   protected readonly videoFileError = signal('');
@@ -110,7 +127,11 @@ export class UploadDialog {
 
   protected submit(): void {
     if (this.isEditMode()) {
-      this.updateVideo();
+      if (this.isEditTweet()) {
+        this.updateTweet();
+      } else {
+        this.updateVideo();
+      }
       return;
     }
 
@@ -152,6 +173,31 @@ export class UploadDialog {
       error: (error: unknown) => {
         this.uploading.set(false);
         this.uploadError.set(this.getSubmissionErrorMessage(error, 'video'));
+      },
+    });
+  }
+
+  protected deleteTweet(): void {
+    const tweet = this.editTweetData();
+    if (!tweet || this.uploading()) {
+      return;
+    }
+
+    this.uploading.set(true);
+    this.uploadError.set('');
+    this.tweetsService.deleteTweet(tweet._id).subscribe({
+      next: () => {
+        this.snackBar.open('Your tweet was deleted.', 'Dismiss', {
+          duration: 4500,
+          horizontalPosition: 'end',
+          verticalPosition: 'top',
+          panelClass: ['app-toast', 'app-toast-success'],
+        });
+        this.dialogRef.close({ action: 'deleted' } satisfies UploadDialogResult);
+      },
+      error: (error: unknown) => {
+        this.uploading.set(false);
+        this.uploadError.set(this.getSubmissionErrorMessage(error, 'tweet'));
       },
     });
   }
@@ -273,6 +319,33 @@ export class UploadDialog {
     });
   }
 
+  private updateTweet(): void {
+    const tweet = this.editTweetData();
+    const contentControl = this.uploadForm.controls.rawContent;
+    contentControl.markAsTouched();
+    if (!tweet || contentControl.invalid || this.uploading()) {
+      return;
+    }
+
+    this.uploading.set(true);
+    this.uploadError.set('');
+    this.tweetsService.updateTweet(tweet._id, contentControl.value.trim()).subscribe({
+      next: ({ data }) => {
+        this.snackBar.open('Your tweet was updated.', 'Dismiss', {
+          duration: 4500,
+          horizontalPosition: 'end',
+          verticalPosition: 'top',
+          panelClass: ['app-toast', 'app-toast-success'],
+        });
+        this.dialogRef.close({ action: 'updated', tweet: data } satisfies UploadDialogResult);
+      },
+      error: (error: unknown) => {
+        this.uploading.set(false);
+        this.uploadError.set(this.getSubmissionErrorMessage(error, 'tweet'));
+      },
+    });
+  }
+
   private getSubmissionErrorMessage(error: unknown, contentType: ContentType): string {
     if (error instanceof HttpErrorResponse && error.status === 0) {
       return 'Unable to reach the server. Check your connection and try again.';
@@ -290,6 +363,6 @@ export class UploadDialog {
 
     return contentType === 'video'
       ? 'Your video couldn’t be uploaded. Please try again.'
-      : 'Your tweet couldn’t be posted. Please try again.';
+      : 'Your tweet couldn’t be saved. Please try again.';
   }
 }

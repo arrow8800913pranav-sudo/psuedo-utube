@@ -168,3 +168,79 @@ describe('UploadDialog edit mode', () => {
     expect(closeDialog).toHaveBeenCalledWith({ action: 'deleted' });
   });
 });
+
+describe('UploadDialog tweet edit mode', () => {
+  let fixture: ComponentFixture<UploadDialog>;
+  let updateTweet: ReturnType<typeof vi.fn>;
+  let deleteTweet: ReturnType<typeof vi.fn>;
+  let closeDialog: ReturnType<typeof vi.fn>;
+
+  const tweet: Tweet = {
+    _id: 'tweet-id',
+    content: 'Existing tweet content',
+    owner: 'user-id',
+    createdAt: '2026-12-30T00:00:00.000Z',
+    updatedAt: '2026-12-30T00:00:00.000Z',
+  };
+
+  beforeEach(async () => {
+    updateTweet = vi.fn().mockReturnValue(of({ data: { ...tweet, content: 'Updated tweet' } }));
+    deleteTweet = vi.fn().mockReturnValue(of({ success: true }));
+    closeDialog = vi.fn();
+
+    await TestBed.configureTestingModule({
+      imports: [UploadDialog],
+      providers: [
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: { mode: 'edit', tweet },
+        },
+        { provide: MatDialogRef, useValue: { close: closeDialog } },
+        { provide: MatSnackBar, useValue: { open: vi.fn() } },
+        { provide: Tweets, useValue: { createTweet: vi.fn(), updateTweet, deleteTweet } },
+        { provide: Videos, useValue: { uploadVideo: vi.fn() } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(UploadDialog);
+    fixture.detectChanges();
+  });
+
+  it('prefills tweet content and saves updates', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('h2')?.textContent).toContain('Edit tweet');
+    expect(compiled.querySelector<HTMLTextAreaElement>('#tweet-content')?.value).toBe(
+      'Existing tweet content',
+    );
+
+    const content = compiled.querySelector<HTMLTextAreaElement>('#tweet-content');
+    if (!content) {
+      throw new Error('Tweet content field was not rendered');
+    }
+    content.value = '  Updated tweet  ';
+    content.dispatchEvent(new Event('input', { bubbles: true }));
+    compiled
+      .querySelector<HTMLFormElement>('form')
+      ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+
+    expect(updateTweet).toHaveBeenCalledWith('tweet-id', 'Updated tweet');
+    expect(closeDialog).toHaveBeenCalledWith({
+      action: 'updated',
+      tweet: { ...tweet, content: 'Updated tweet' },
+    });
+  });
+
+  it('confirms and deletes the tweet from the dialog', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    compiled.querySelector<HTMLButtonElement>('.delete-video-button')?.click();
+    fixture.detectChanges();
+
+    expect(compiled.textContent).toContain('This permanently deletes the tweet');
+    compiled.querySelector<HTMLButtonElement>('.delete-video-button')?.click();
+    fixture.detectChanges();
+
+    expect(deleteTweet).toHaveBeenCalledWith('tweet-id');
+    expect(closeDialog).toHaveBeenCalledWith({ action: 'deleted' });
+  });
+});

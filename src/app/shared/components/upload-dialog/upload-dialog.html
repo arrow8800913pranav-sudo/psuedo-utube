@@ -1,6 +1,14 @@
 <form [formGroup]="uploadForm" (ngSubmit)="submit()" novalidate>
   <h2 mat-dialog-title>
-    {{ isEditMode() ? 'Edit video' : contentType() === 'video' ? 'Upload video' : 'Write a tweet' }}
+    {{
+      isEditMode()
+        ? isEditTweet()
+          ? 'Edit tweet'
+          : 'Edit video'
+        : contentType() === 'video'
+          ? 'Upload video'
+          : 'Write a tweet'
+    }}
   </h2>
   <mat-dialog-content>
     @if (!isEditMode()) {
@@ -169,7 +177,13 @@
         }
       </div>
     } @else {
-      <p class="intro">Share a short update with your subscribers.</p>
+      <p class="intro">
+        {{
+          isEditMode()
+            ? 'Update your tweet or remove it.'
+            : 'Share a short update with your subscribers.'
+        }}
+      </p>
 
       <div class="form-field">
         <label for="tweet-content">Your tweet</label>
@@ -211,7 +225,9 @@
     }
     @if (confirmingDelete()) {
       <div class="delete-confirmation" role="alert">
-        <p>This permanently deletes the video and cannot be undone.</p>
+        <p>
+          This permanently deletes the {{ isEditTweet() ? 'tweet' : 'video' }} and cannot be undone.
+        </p>
         <p>Are you sure you want to continue?</p>
       </div>
     }
@@ -224,7 +240,7 @@
             mat-button
             type="button"
             class="delete-video-button"
-            (click)="deleteVideo()"
+            (click)="isEditTweet() ? deleteTweet() : deleteVideo()"
             [disabled]="uploading()"
           >
             {{ uploading() ? 'Deleting…' : 'Delete permanently' }}
@@ -237,7 +253,7 @@
             (click)="requestDelete()"
             [disabled]="uploading()"
           >
-            Delete video
+            Delete {{ isEditTweet() ? 'tweet' : 'video' }}
           </button>
         }
       </div>
@@ -245,7 +261,7 @@
     <div class="form-actions">
       @if (confirmingDelete()) {
         <button mat-button type="button" (click)="cancelDelete()" [disabled]="uploading()">
-          Keep video
+          Keep {{ isEditTweet() ? 'tweet' : 'video' }}
         </button>
       } @else {
         <button mat-button type="button" mat-dialog-close [disabled]="uploading()">Cancel</button>
