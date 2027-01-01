@@ -43,6 +43,11 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'account',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/account/account').then((module) => module.Account),
+  },
+  {
     path: 'home',
     canActivate: [authGuard],
     loadComponent: () =>

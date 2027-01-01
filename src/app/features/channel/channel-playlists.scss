@@ -1,0 +1,75 @@
+.playlist-thumbnail {
+  padding: 0;
+  border: 0;
+  background:
+    radial-gradient(ellipse at 25% 20%, rgb(255 255 255 / 28%), transparent 35%),
+    linear-gradient(135deg, #263653, #5865bd 60%, #e16c63);
+  color: #fff;
+  cursor: pointer;
+  text-align: inherit;
+}
+
+.playlist-thumbnail:focus-visible {
+  outline: 3px solid var(--app-focus);
+  outline-offset: 3px;
+}
+
+.playlist-thumbnail-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 3rem;
+  text-shadow: 0 0.15rem 0.6rem rgb(17 26 43 / 35%);
+}
+
+.playlist-title-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.video-copy h3 .playlist-title-button:hover,
+.video-copy h3 .playlist-title-button:focus-visible {
+  color: var(--app-accent);
+}
+
+.playlist-detail .section-heading h3 {
+  margin: 0;
+  color: var(--app-text);
+  font-size: 1.45rem;
+}
+
+.playlist-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid #cdd3df;
+  border-radius: 99rem;
+  background: #fff;
+  color: #29364e;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.playlist-back-button:hover {
+  background: #f3f5f9;
+}
+
+.playlist-back-button:focus-visible {
+  outline: 3px solid var(--app-focus);
+  outline-offset: 2px;
+}
+
+.video-options-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}

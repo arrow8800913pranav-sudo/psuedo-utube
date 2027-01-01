@@ -5,6 +5,7 @@ import { environment } from '../../../environments/environment';
 import type { ApiResponse } from '../models/api-response.model';
 import type { LoginCredentials, LoginData } from '../models/auth.model';
 import type { ChannelDetails, RegisteredUser } from '../models/user.model';
+import type { VideoDetails } from '../models/video.model';
 import { SKIP_SESSION_RENEWAL } from '../interceptors/session-renewal-context';
 
 @Service()
@@ -33,6 +34,49 @@ export class Auth {
     return this.http.get<ApiResponse<ChannelDetails>>(
       `${this.usersApiUrl}/${encodeURIComponent(username)}`,
     );
+  }
+
+  updateAccount(
+    details: Pick<RegisteredUser, 'fullname' | 'username' | 'email'>,
+  ): Observable<ApiResponse<RegisteredUser>> {
+    return this.http
+      .patch<ApiResponse<RegisteredUser>>(`${this.usersApiUrl}/update-account`, details)
+      .pipe(tap(({ data }) => this.currentUser.set(data)));
+  }
+
+  updateAvatar(file: File): Observable<ApiResponse<Pick<RegisteredUser, 'avatar'>>> {
+    const formData = new FormData();
+    formData.append('avatar', file);
+
+    return this.http
+      .patch<ApiResponse<Pick<RegisteredUser, 'avatar'>>>(`${this.usersApiUrl}/avatar`, formData)
+      .pipe(
+        tap(({ data }) =>
+          this.currentUser.update((user) => (user ? { ...user, avatar: data.avatar } : user)),
+        ),
+      );
+  }
+
+  updateCoverImage(file: File): Observable<ApiResponse<Pick<RegisteredUser, 'coverImage'>>> {
+    const formData = new FormData();
+    formData.append('coverImage', file);
+
+    return this.http
+      .patch<ApiResponse<Pick<RegisteredUser, 'coverImage'>>>(
+        `${this.usersApiUrl}/cover-image`,
+        formData,
+      )
+      .pipe(
+        tap(({ data }) =>
+          this.currentUser.update((user) =>
+            user ? { ...user, coverImage: data.coverImage } : user,
+          ),
+        ),
+      );
+  }
+
+  getWatchHistory(): Observable<ApiResponse<VideoDetails[]>> {
+    return this.http.get<ApiResponse<VideoDetails[]>>(`${this.usersApiUrl}/watch-history`);
   }
 
   renewSession(): Observable<ApiResponse<Pick<LoginData, 'accessToken' | 'refreshToken'>>> {

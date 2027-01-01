@@ -67,8 +67,19 @@ export class Videos {
     return this.http.get<ApiResponse<VideoPage>>(`${this.videosApiUrl}/my-channel`, { params });
   }
 
+  getLikedVideos(): Observable<ApiResponse<VideoDetails[]>> {
+    return this.http.get<ApiResponse<VideoDetails[]>>(`${this.videosApiUrl}/liked-videos`);
+  }
+
   getPublishedVideo(videoId: string): Observable<ApiResponse<VideoDetails>> {
     return this.http.get<ApiResponse<VideoDetails>>(`${this.videosApiUrl}/${videoId}`);
+  }
+
+  toggleFromWatchList(action: 'add' | 'delete', videoId: string): Observable<ApiResponse<unknown>> {
+    return this.http.patch<ApiResponse<unknown>>(
+      `${this.videosApiUrl}/${action}/${encodeURIComponent(videoId)}`,
+      {},
+    );
   }
 
   toggleLike(videoId: string): Observable<ApiResponse<unknown>> {

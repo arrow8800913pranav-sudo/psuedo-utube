@@ -12,6 +12,7 @@ describe('WatchVideo', () => {
   let fixture: ComponentFixture<WatchVideo>;
   let toggleSubscription: ReturnType<typeof vi.fn>;
   let toggleLike: ReturnType<typeof vi.fn>;
+  let toggleFromWatchList: ReturnType<typeof vi.fn>;
   let getPublishedVideo: ReturnType<typeof vi.fn>;
   const channel = {
     _id: 'channel-id',
@@ -26,6 +27,7 @@ describe('WatchVideo', () => {
   beforeEach(async () => {
     toggleSubscription = vi.fn().mockReturnValue(of({ success: true }));
     toggleLike = vi.fn().mockReturnValue(of({ message: 'Liked video successfully' }));
+    toggleFromWatchList = vi.fn().mockReturnValue(of({ success: true }));
     getPublishedVideo = vi.fn().mockReturnValue(
       of({
         data: {
@@ -68,7 +70,7 @@ describe('WatchVideo', () => {
           },
         },
         { provide: Subscriptions, useValue: { toggleSubscription } },
-        { provide: Videos, useValue: { getPublishedVideo, toggleLike } },
+        { provide: Videos, useValue: { getPublishedVideo, toggleLike, toggleFromWatchList } },
       ],
     }).compileComponents();
 
@@ -82,6 +84,7 @@ describe('WatchVideo', () => {
   it('shows the channel owner, subscriber count, and subscribe action', () => {
     expect(component).toBeTruthy();
     expect(getPublishedVideo).toHaveBeenCalledWith('video-id');
+    expect(toggleFromWatchList).toHaveBeenCalledWith('add', 'video-id');
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Creator Name');

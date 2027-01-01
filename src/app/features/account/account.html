@@ -1,0 +1,182 @@
+<main class="account-page">
+  <section class="account-card" aria-labelledby="account-heading">
+    <p class="eyebrow">Your profile</p>
+    <h1 id="account-heading">Edit account</h1>
+    <p class="description">Update the details people see when they visit your channel.</p>
+
+    @if (user(); as currentUser) {
+      <form
+        class="details-form"
+        [formGroup]="accountForm"
+        (ngSubmit)="saveAccountDetails()"
+        novalidate
+      >
+        <div class="form-field">
+          <label for="fullname">Full name</label>
+          <input
+            id="fullname"
+            type="text"
+            required
+            autocomplete="name"
+            formControlName="fullname"
+            [attr.aria-invalid]="
+              accountForm.controls.fullname.invalid && accountForm.controls.fullname.touched
+            "
+            [attr.aria-describedby]="
+              accountForm.controls.fullname.invalid && accountForm.controls.fullname.touched
+                ? 'fullname-error'
+                : null
+            "
+          />
+          @if (accountForm.controls.fullname.touched && accountForm.controls.fullname.invalid) {
+            <span class="field-error" id="fullname-error">Enter your full name.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="username">Username</label>
+          <div class="username-input">
+            <span aria-hidden="true">@</span>
+            <input
+              id="username"
+              type="text"
+              required
+              autocomplete="username"
+              autocapitalize="none"
+              formControlName="username"
+              [attr.aria-invalid]="
+                accountForm.controls.username.invalid && accountForm.controls.username.touched
+              "
+              [attr.aria-describedby]="
+                accountForm.controls.username.invalid && accountForm.controls.username.touched
+                  ? 'username-error'
+                  : null
+              "
+            />
+          </div>
+          @if (accountForm.controls.username.touched && accountForm.controls.username.invalid) {
+            <span class="field-error" id="username-error">Enter a username.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email address</label>
+          <input
+            id="email"
+            type="email"
+            required
+            autocomplete="email"
+            formControlName="email"
+            [attr.aria-invalid]="
+              accountForm.controls.email.invalid && accountForm.controls.email.touched
+            "
+            [attr.aria-describedby]="
+              accountForm.controls.email.invalid && accountForm.controls.email.touched
+                ? 'email-error'
+                : null
+            "
+          />
+          @if (
+            accountForm.controls.email.touched && accountForm.controls.email.hasError('required')
+          ) {
+            <span class="field-error" id="email-error">Enter your email address.</span>
+          } @else if (
+            accountForm.controls.email.touched && accountForm.controls.email.hasError('email')
+          ) {
+            <span class="field-error" id="email-error">Enter a valid email address.</span>
+          }
+        </div>
+
+        <button class="save-button" type="submit" [disabled]="saving() !== null">
+          {{ saving() === 'details' ? 'Saving…' : 'Save details' }}
+        </button>
+      </form>
+
+      <section class="image-section" aria-labelledby="avatar-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="avatar-heading">Profile photo</h2>
+            <p>This image appears next to your videos and comments.</p>
+          </div>
+          @if (currentUser.avatar.url) {
+            <img
+              class="avatar-preview"
+              [src]="currentUser.avatar.url"
+              alt="Current profile photo"
+            />
+          } @else {
+            <span class="avatar-preview avatar-fallback" aria-hidden="true">
+              {{ currentUser.fullname.charAt(0).toUpperCase() }}
+            </span>
+          }
+        </div>
+        <label class="file-label" for="avatar-file">Choose a profile photo</label>
+        <input
+          id="avatar-file"
+          class="file-input"
+          type="file"
+          accept="image/*"
+          (change)="onAvatarSelected($event)"
+        />
+        @if (avatarFile(); as file) {
+          <p class="file-name">{{ file.name }}</p>
+        }
+        <button
+          class="secondary-button"
+          type="button"
+          [disabled]="!avatarFile() || saving() !== null"
+          (click)="saveAvatar()"
+        >
+          {{ saving() === 'avatar' ? 'Uploading…' : 'Update profile photo' }}
+        </button>
+      </section>
+
+      <section class="image-section" aria-labelledby="cover-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="cover-heading">Cover image</h2>
+            <p>This image appears at the top of your channel.</p>
+          </div>
+        </div>
+        @if (currentUser.coverImage?.url) {
+          <img
+            class="cover-preview"
+            [src]="currentUser.coverImage?.url"
+            alt="Current channel cover image"
+          />
+        } @else {
+          <div class="cover-placeholder" aria-label="No cover image selected">
+            No cover image yet
+          </div>
+        }
+        <label class="file-label" for="cover-file">Choose a cover image</label>
+        <input
+          id="cover-file"
+          class="file-input"
+          type="file"
+          accept="image/*"
+          (change)="onCoverImageSelected($event)"
+        />
+        @if (coverImageFile(); as file) {
+          <p class="file-name">{{ file.name }}</p>
+        }
+        <button
+          class="secondary-button"
+          type="button"
+          [disabled]="!coverImageFile() || saving() !== null"
+          (click)="saveCoverImage()"
+        >
+          {{ saving() === 'cover' ? 'Uploading…' : 'Update cover image' }}
+        </button>
+      </section>
+
+      @if (errorMessage()) {
+        <p class="form-error" role="alert">{{ errorMessage() }}</p>
+      }
+    } @else {
+      <p role="alert">Your account details aren’t available. Please refresh and try again.</p>
+    }
+
+    <a class="back-link" routerLink="/channel">Back to my channel</a>
+  </section>
+</main>

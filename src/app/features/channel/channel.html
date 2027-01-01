@@ -68,6 +68,15 @@
           <span class="material-symbols-outlined" aria-hidden="true">forum</span>
           Tweets
         </button>
+        <button
+          type="button"
+          [class.active]="activeTab() === 'playlists'"
+          [attr.aria-pressed]="activeTab() === 'playlists'"
+          (click)="setTab('playlists')"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">video_library</span>
+          Playlists
+        </button>
       </div>
 
       @if (activeTab() === 'videos') {
@@ -186,7 +195,7 @@
             }
           }
         </section>
-      } @else {
+      } @else if (activeTab() === 'tweets') {
         <section class="channel-tweets" aria-labelledby="tweets-title">
           <div class="section-heading">
             <div>
@@ -249,6 +258,192 @@
                 </article>
               }
             </div>
+          }
+        </section>
+      } @else {
+        <section class="channel-playlists" aria-labelledby="playlists-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">
+                {{ isOwnChannel() ? 'Your collections' : 'Channel collections' }}
+              </p>
+              <h2 id="playlists-title">Playlists</h2>
+            </div>
+          </div>
+
+          @if (playlistsLoading()) {
+            <div class="channel-message compact-message" role="status" aria-live="polite">
+              <span class="channel-spinner" aria-hidden="true"></span>
+              Loading playlists…
+            </div>
+          } @else {
+            @if (playlistsErrorMessage()) {
+              <div class="inline-error" role="alert">
+                <span>{{ playlistsErrorMessage() }}</span>
+                <button type="button" (click)="retryPlaylists()">Retry</button>
+              </div>
+            }
+
+            @if (isOwnChannel()) {
+              @if (selectedPlaylist(); as playlistId) {
+                <section
+                  class="playlist-detail"
+                  [attr.aria-labelledby]="playlistId + '-playlist-title'"
+                >
+                  <div class="section-heading">
+                    <div>
+                      <button class="playlist-back-button" type="button" (click)="closePlaylist()">
+                        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                        Playlists
+                      </button>
+                      <p class="eyebrow">Your collection</p>
+                      <h3 [id]="playlistId + '-playlist-title'">{{ selectedPlaylistTitle() }}</h3>
+                    </div>
+                    <p class="result-count">
+                      {{ selectedPlaylistVideos().length | number }}
+                      {{ selectedPlaylistVideos().length === 1 ? 'video' : 'videos' }}
+                    </p>
+                  </div>
+
+                  @if (historyActionError()) {
+                    <div class="inline-error" role="alert">{{ historyActionError() }}</div>
+                  }
+
+                  @if (selectedPlaylistVideos().length === 0) {
+                    <div class="channel-message compact-message" role="status">
+                      <span class="material-symbols-outlined" aria-hidden="true">
+                        {{ playlistId === 'history' ? 'history' : 'thumb_up' }}
+                      </span>
+                      <h3>No videos in this playlist</h3>
+                      <p>
+                        {{
+                          playlistId === 'history'
+                            ? 'Videos you watch will appear in your history.'
+                            : 'Videos you like will appear here.'
+                        }}
+                      </p>
+                    </div>
+                  } @else {
+                    <div class="video-grid">
+                      @for (video of selectedPlaylistVideos(); track video._id) {
+                        <article class="video-card">
+                          <a class="thumbnail-link" [routerLink]="['/watch', video._id]">
+                            <img
+                              class="thumbnail"
+                              [src]="video.thumbnail.url"
+                              [alt]="video.title"
+                              loading="lazy"
+                            />
+                          </a>
+                          <div class="video-copy">
+                            <h3 class="video-card-title">
+                              <a [routerLink]="['/watch', video._id]">{{ video.title }}</a>
+                            </h3>
+                            <p class="video-meta">
+                              {{ video.views | number }} {{ video.views === 1 ? 'view' : 'views' }}
+                              <span aria-hidden="true">·</span>
+                              <time [attr.datetime]="video.createdAt">
+                                {{ video.createdAt | date: 'MMM d, y' }}
+                              </time>
+                            </p>
+                            @if (playlistId === 'history') {
+                              <div class="video-card-options">
+                                <button
+                                  class="video-options-button history-menu-trigger"
+                                  type="button"
+                                  [matMenuTriggerFor]="historyMenu"
+                                  [disabled]="removingHistoryVideoId() !== null"
+                                  [attr.aria-label]="'More options for ' + video.title"
+                                >
+                                  <span class="material-symbols-outlined" aria-hidden="true">
+                                    more_vert
+                                  </span>
+                                </button>
+                                <mat-menu #historyMenu="matMenu" class="nav-bar-profile-menu">
+                                  <button
+                                    mat-menu-item
+                                    type="button"
+                                    [disabled]="removingHistoryVideoId() !== null"
+                                    (click)="removeFromWatchHistory(video)"
+                                  >
+                                    <span class="material-symbols-outlined" aria-hidden="true">
+                                      delete
+                                    </span>
+                                    <span>Remove from watch history</span>
+                                  </button>
+                                </mat-menu>
+                              </div>
+                            }
+                          </div>
+                        </article>
+                      }
+                    </div>
+                  }
+                </section>
+              } @else {
+                <div class="video-grid">
+                  @for (playlist of playlistCards(); track playlist.id) {
+                    <article class="video-card playlist-card">
+                      <button
+                        class="thumbnail-link playlist-thumbnail"
+                        type="button"
+                        [attr.aria-label]="
+                          'Open ' +
+                          playlist.title +
+                          ' playlist, ' +
+                          playlist.videos.length +
+                          (playlist.videos.length === 1 ? ' video' : ' videos')
+                        "
+                        (click)="openPlaylist(playlist.id)"
+                      >
+                        @if (playlist.videos[0]; as firstVideo) {
+                          <img
+                            class="thumbnail"
+                            [src]="firstVideo.thumbnail.url"
+                            alt=""
+                            loading="lazy"
+                          />
+                        } @else {
+                          <span
+                            class="material-symbols-outlined playlist-thumbnail-icon"
+                            aria-hidden="true"
+                          >
+                            {{ playlist.id === 'history' ? 'history' : 'thumb_up' }}
+                          </span>
+                        }
+                        <span class="duration">
+                          {{ playlist.videos.length }}
+                          {{ playlist.videos.length === 1 ? 'video' : 'videos' }}
+                        </span>
+                      </button>
+                      <div class="video-copy">
+                        <h3 class="video-card-title">
+                          <button
+                            class="playlist-title-button"
+                            type="button"
+                            (click)="openPlaylist(playlist.id)"
+                          >
+                            {{ playlist.title }}
+                          </button>
+                        </h3>
+                        <p class="video-meta">
+                          {{ playlist.description }}
+                          <span aria-hidden="true">·</span>
+                          {{ playlist.videos.length }}
+                          {{ playlist.videos.length === 1 ? 'video' : 'videos' }}
+                        </p>
+                      </div>
+                    </article>
+                  }
+                </div>
+              }
+            } @else if (!playlistsErrorMessage()) {
+              <div class="channel-message compact-message" role="status">
+                <span class="material-symbols-outlined" aria-hidden="true">video_library</span>
+                <h3>No playlists yet</h3>
+                <p>This channel has no public playlists to show.</p>
+              </div>
+            }
           }
         </section>
       }

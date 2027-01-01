@@ -100,6 +100,92 @@ describe('Auth', () => {
     });
   });
 
+  it('updates account details and replaces the current user', () => {
+    service.currentUser.set({
+      _id: 'user-id',
+      username: 'example',
+      email: 'user@example.com',
+      fullname: 'Example User',
+      avatar: { url: 'https://example.com/avatar.png' },
+    });
+    const details = {
+      fullname: 'Updated User',
+      username: 'updated',
+      email: 'updated@example.com',
+    };
+
+    service.updateAccount(details).subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/users/update-account',
+    );
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual(details);
+    const updatedUser = {
+      _id: 'user-id',
+      ...details,
+      avatar: { url: 'https://example.com/avatar.png' },
+    };
+    request.flush({ data: updatedUser });
+    expect(service.currentUser()).toEqual(updatedUser);
+  });
+
+  it('uploads an avatar as multipart form data and merges it into the current user', () => {
+    const currentUser = {
+      _id: 'user-id',
+      username: 'example',
+      email: 'user@example.com',
+      fullname: 'Example User',
+      avatar: { url: 'https://example.com/old-avatar.png' },
+    };
+    const avatar = new File(['avatar'], 'avatar.png', { type: 'image/png' });
+    service.currentUser.set(currentUser);
+
+    service.updateAvatar(avatar).subscribe();
+
+    const request = httpTestingController.expectOne('http://localhost:8000/api/v1/users/avatar');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toBeInstanceOf(FormData);
+    expect(request.request.body.get('avatar')).toBe(avatar);
+    const updatedAvatar = { url: 'https://example.com/avatar.png' };
+    request.flush({ data: { avatar: updatedAvatar } });
+    expect(service.currentUser()).toEqual({ ...currentUser, avatar: updatedAvatar });
+  });
+
+  it('uploads a cover image as multipart form data and merges it into the current user', () => {
+    const currentUser = {
+      _id: 'user-id',
+      username: 'example',
+      email: 'user@example.com',
+      fullname: 'Example User',
+      avatar: { url: 'https://example.com/avatar.png' },
+    };
+    const coverImage = new File(['cover'], 'cover.png', { type: 'image/png' });
+    service.currentUser.set(currentUser);
+
+    service.updateCoverImage(coverImage).subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/users/cover-image',
+    );
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toBeInstanceOf(FormData);
+    expect(request.request.body.get('coverImage')).toBe(coverImage);
+    const updatedCover = { url: 'https://example.com/cover.png' };
+    request.flush({ data: { coverImage: updatedCover } });
+    expect(service.currentUser()).toEqual({ ...currentUser, coverImage: updatedCover });
+  });
+
+  it('loads the authenticated user watch history', () => {
+    service.getWatchHistory().subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/users/watch-history',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({ data: [] });
+  });
+
   it('posts to the refresh-token endpoint without triggering renewal recursively', () => {
     service.renewSession().subscribe();
 

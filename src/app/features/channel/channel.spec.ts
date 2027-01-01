@@ -17,7 +17,10 @@ describe('Channel', () => {
   let getChannelDetails: ReturnType<typeof vi.fn>;
   let getMyChannelVideos: ReturnType<typeof vi.fn>;
   let getPublishedVideos: ReturnType<typeof vi.fn>;
+  let getWatchHistory: ReturnType<typeof vi.fn>;
+  let getLikedVideos: ReturnType<typeof vi.fn>;
   let getUserTweets: ReturnType<typeof vi.fn>;
+  let toggleFromWatchList: ReturnType<typeof vi.fn>;
   let openDialog: ReturnType<typeof vi.fn>;
 
   const channelDetails: ChannelDetails = {
@@ -64,7 +67,10 @@ describe('Channel', () => {
     getChannelDetails = vi.fn().mockReturnValue(of({ data: channelDetails }));
     getMyChannelVideos = vi.fn().mockReturnValue(of({ data: videoPage }));
     getPublishedVideos = vi.fn().mockReturnValue(of({ data: videoPage }));
+    getWatchHistory = vi.fn().mockReturnValue(of({ data: [] }));
+    getLikedVideos = vi.fn().mockReturnValue(of({ data: [] }));
     getUserTweets = vi.fn().mockReturnValue(of({ data: [tweet] }));
+    toggleFromWatchList = vi.fn().mockReturnValue(of({ data: { watchhistory: [] } }));
     openDialog = vi.fn().mockReturnValue({ afterClosed: () => of(undefined) });
 
     await TestBed.configureTestingModule({
@@ -86,6 +92,7 @@ describe('Channel', () => {
               avatar: { url: 'https://example.com/avatar.png' },
             }),
             getChannelDetails,
+            getWatchHistory,
           },
         },
         {
@@ -93,6 +100,8 @@ describe('Channel', () => {
           useValue: {
             getMyChannelVideos,
             getPublishedVideos,
+            getLikedVideos,
+            toggleFromWatchList,
           },
         },
         { provide: Tweets, useValue: { getUserTweets } },
@@ -115,12 +124,23 @@ describe('Channel', () => {
     });
     expect(getPublishedVideos).not.toHaveBeenCalled();
     expect(getUserTweets).toHaveBeenCalledWith('channel-id');
+    expect(getWatchHistory).toHaveBeenCalledOnce();
+    expect(getLikedVideos).toHaveBeenCalledOnce();
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Example Creator');
     expect(compiled.textContent).toContain('14 subscribers');
     expect(compiled.textContent).toContain('Your channel');
-    expect(compiled.querySelector('.video-grid')).toBeTruthy();
+    expect(
+      compiled.querySelector('.channel-content-tabs button:last-child')?.textContent,
+    ).toContain('Playlists');
+    expect(
+      compiled
+        .querySelector('.channel-content-tabs button:last-child')
+        ?.getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(compiled.querySelectorAll('.playlist-card')).toHaveLength(2);
+    expect(compiled.querySelector('.channel-videos .video-grid')).toBeNull();
     expect(compiled.querySelector('.channel-tweet-card')).toBeNull();
   });
 
@@ -142,6 +162,58 @@ describe('Channel', () => {
     expect(compiled.querySelector('.channel-tweet-card')).toBeNull();
   });
 
+  it('shows playlist cards and opens their video lists', () => {
+    getWatchHistory.mockReturnValue(of({ data: videoPage.docs }));
+    getLikedVideos.mockReturnValue(of({ data: videoPage.docs }));
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const playlistCards = compiled.querySelectorAll<HTMLElement>('.playlist-card');
+    expect(playlistCards).toHaveLength(2);
+    expect(playlistCards[0].textContent).toContain('History');
+    expect(playlistCards[0].querySelector('img')?.getAttribute('src')).toBe(
+      'https://example.com/thumbnail.jpg',
+    );
+
+    playlistCards[0].querySelector<HTMLButtonElement>('.playlist-thumbnail')?.click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('#history-playlist-title')?.textContent).toContain('History');
+    expect(compiled.querySelectorAll('.playlist-detail .video-card')).toHaveLength(1);
+    expect(compiled.querySelector('.playlist-detail .video-options-button')).toBeTruthy();
+
+    compiled.querySelector<HTMLButtonElement>('.playlist-back-button')?.click();
+    fixture.detectChanges();
+    compiled
+      .querySelectorAll<HTMLElement>('.playlist-card')[1]
+      .querySelector<HTMLButtonElement>('.playlist-thumbnail')
+      ?.click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('#liked-playlist-title')?.textContent).toContain('Liked videos');
+    expect(compiled.querySelector('.playlist-detail .video-options-button')).toBeNull();
+  });
+
+  it('removes a history video from the playlist through its menu action', async () => {
+    getWatchHistory.mockReturnValue(of({ data: videoPage.docs }));
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    compiled.querySelector<HTMLButtonElement>('.playlist-thumbnail')?.click();
+    fixture.detectChanges();
+    compiled.querySelector<HTMLButtonElement>('.history-menu-trigger')?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const removeAction = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
+    ).find((button) => button.textContent?.includes('Remove from watch history'));
+    expect(removeAction).toBeTruthy();
+    removeAction?.click();
+    fixture.detectChanges();
+
+    expect(toggleFromWatchList).toHaveBeenCalledWith('delete', 'video-id');
+    expect(compiled.textContent).toContain('No videos in this playlist');
+  });
+
   it('loads a foreign channel and filters its videos by channel id', () => {
     const foreignChannel = { ...channelDetails, _id: 'foreign-id', username: 'another-creator' };
     getChannelDetails.mockReturnValue(of({ data: foreignChannel }));
@@ -158,17 +230,25 @@ describe('Channel', () => {
     });
     expect(getMyChannelVideos).not.toHaveBeenCalled();
     expect(getUserTweets).toHaveBeenCalledWith('foreign-id');
+    expect(getWatchHistory).not.toHaveBeenCalled();
+    expect(getLikedVideos).not.toHaveBeenCalled();
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Creator channel');
     expect(compiled.textContent).not.toContain('Your channel');
     expect(compiled.querySelector('.video-options-button')).toBeNull();
+
+    compiled.querySelector<HTMLButtonElement>('.channel-content-tabs button:last-child')?.click();
+    fixture.detectChanges();
+    expect(compiled.textContent).toContain('This channel has no public playlists to show.');
   });
 
   it('opens the shared edit and delete dialog for an owner video', () => {
     openDialog.mockReturnValue({ afterClosed: () => of({ action: 'deleted' }) });
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
+    compiled.querySelector<HTMLButtonElement>('.channel-content-tabs button:first-child')?.click();
+    fixture.detectChanges();
     compiled.querySelector<HTMLButtonElement>('.video-options-button')?.click();
     fixture.detectChanges();
 
@@ -185,7 +265,7 @@ describe('Channel', () => {
     openDialog.mockReturnValue({ afterClosed: () => of({ action: 'deleted' }) });
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    compiled.querySelector<HTMLButtonElement>('.channel-content-tabs button:last-child')?.click();
+    compiled.querySelector<HTMLButtonElement>('.channel-content-tabs button:nth-child(2)')?.click();
     fixture.detectChanges();
     compiled.querySelector<HTMLButtonElement>('.channel-tweet-card .video-options-button')?.click();
     fixture.detectChanges();

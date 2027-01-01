@@ -6,117 +6,102 @@
     </a>
 
     @if (loading()) {
-      <div class="watch-loading" role="status" aria-live="polite">
-        <span class="watch-spinner" aria-hidden="true"></span>
-        Loading video…
-      </div>
+    <div class="watch-loading" role="status" aria-live="polite">
+      <span class="watch-spinner" aria-hidden="true"></span>
+      Loading video…
+    </div>
     } @else if (errorMessage()) {
-      <div class="watch-error" role="alert">
-        <span class="material-symbols-outlined" aria-hidden="true">error</span>
-        <h1>We can’t play this video</h1>
-        <p>{{ errorMessage() }}</p>
-        <button type="button" (click)="retry()">Try again</button>
-      </div>
+    <div class="watch-error" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <h1>We can’t play this video</h1>
+      <p>{{ errorMessage() }}</p>
+      <button type="button" (click)="retry()">Try again</button>
+    </div>
     } @else if (video(); as currentVideo) {
-      <div class="player-frame">
-        <video
-          [src]="currentVideo.videoFile.url"
-          [poster]="currentVideo.thumbnail.url"
-          controls
-          playsinline
-          preload="metadata"
-          [attr.aria-label]="currentVideo.title"
-        >
-          Your browser doesn’t support video playback.
-        </video>
-      </div>
-      <article class="watch-details">
-        <p class="eyebrow">Now playing</p>
-        <h1 id="watch-title">{{ currentVideo.title }}</h1>
-        <p class="watch-meta">
-          {{ currentVideo.views | number }} {{ currentVideo.views === 1 ? 'view' : 'views' }}
-          <span aria-hidden="true">·</span>
-          <time [attr.datetime]="currentVideo.createdAt">
-            {{ currentVideo.createdAt | date: 'MMMM d, y' }}
-          </time>
-        </p>
-        <button
-          type="button"
-          class="like-button"
-          [class.liked]="videoLiked() === true"
-          [disabled]="likingVideo()"
-          [attr.aria-pressed]="videoLiked()"
-          [attr.aria-label]="videoLiked() ? 'Unlike video' : 'Like video'"
-          (click)="toggleVideoLike()"
-        >
-          <span class="material-symbols-outlined" aria-hidden="true">thumb_up</span>
-          @if (likingVideo()) {
-            Updating…
-          } @else if (videoLiked()) {
-            Liked
+    <div class="player-frame">
+      <video [src]="currentVideo.videoFile.url" [poster]="currentVideo.thumbnail.url" controls playsinline
+        preload="metadata" [attr.aria-label]="currentVideo.title">
+        Your browser doesn’t support video playback.
+      </video>
+    </div>
+    <article class="watch-details">
+      <p class="eyebrow">Now playing</p>
+      <h1 id="watch-title">{{ currentVideo.title }}</h1>
+      <p class="watch-meta">
+        {{ currentVideo.views | number }} {{ currentVideo.views === 1 ? 'view' : 'views' }}
+        <span aria-hidden="true">·</span>
+        <time [attr.datetime]="currentVideo.createdAt">
+          {{ currentVideo.createdAt | date: 'MMMM d, y' }}
+        </time>
+      </p>
+      <button type="button" class="like-button" [class.liked]="videoLiked() === true" [disabled]="likingVideo()"
+        [attr.aria-pressed]="videoLiked()" [attr.aria-label]="videoLiked() ? 'Unlike video' : 'Like video'"
+        (click)="toggleVideoLike()">
+        <span class="material-symbols-outlined" aria-hidden="true">thumb_up</span>
+        @if (likingVideo()) {
+        Updating…
+        } @else if (videoLiked()) {
+        Liked
+        } @else {
+        Like
+        }
+      </button>
+      @if (likeErrorMessage()) {
+      <p class="channel-action-error" role="alert">{{ likeErrorMessage() }}</p>
+      }
+      @if (watchHistoryErrorMessage()) {
+      <p class="channel-action-error" role="alert">{{ watchHistoryErrorMessage() }}</p>
+      }
+      @if (channel(); as ownerChannel) {
+      <div class="owner-channel">
+        <div class="avatar-channel-wrapper"><a class="owner-avatar-link"
+            [routerLink]="['/channel', ownerChannel.username]"
+            [attr.aria-label]="'Visit ' + ownerChannel.fullname + ' channel'">
+            @if (ownerChannel.avatar.url) {
+            <img class="owner-avatar" [src]="ownerChannel.avatar.url" alt="" />
+            } @else {
+            <span class="owner-avatar owner-avatar-fallback" aria-hidden="true">
+              {{ ownerChannel.fullname.charAt(0).toUpperCase() }}
+            </span>
+            }
+          </a>
+          <div class="owner-channel-details">
+            <a class="owner-channel-name" [routerLink]="['/channel', ownerChannel.username]">
+              {{ ownerChannel.fullname }}
+            </a>
+            <p>
+              @{{ ownerChannel.username }}
+              <span aria-hidden="true">·</span>
+              {{ ownerChannel.subscribersCount | number }}
+              {{ ownerChannel.subscribersCount === 1 ? 'subscriber' : 'subscribers' }}
+            </p>
+          </div>
+        </div>
+        @if (!isOwnChannel(ownerChannel)) {
+        <button type="button" class="subscribe-button" [class.subscribed]="ownerChannel.isSubscribed"
+          [disabled]="loadingSubscription()" [attr.aria-pressed]="ownerChannel.isSubscribed"
+          (click)="toggleSubscription()">
+          @if (loadingSubscription()) {
+          Updating…
+          } @else if (ownerChannel.isSubscribed) {
+          Subscribed
           } @else {
-            Like
+          Subscribe
           }
         </button>
-        @if (likeErrorMessage()) {
-          <p class="channel-action-error" role="alert">{{ likeErrorMessage() }}</p>
         }
-        @if (channel(); as ownerChannel) {
-          <div class="owner-channel">
-            <a
-              class="owner-avatar-link"
-              [routerLink]="['/channel', ownerChannel.username]"
-              [attr.aria-label]="'Visit ' + ownerChannel.fullname + ' channel'"
-            >
-              @if (ownerChannel.avatar.url) {
-                <img class="owner-avatar" [src]="ownerChannel.avatar.url" alt="" />
-              } @else {
-                <span class="owner-avatar owner-avatar-fallback" aria-hidden="true">
-                  {{ ownerChannel.fullname.charAt(0).toUpperCase() }}
-                </span>
-              }
-            </a>
-            <div class="owner-channel-details">
-              <a class="owner-channel-name" [routerLink]="['/channel', ownerChannel.username]">
-                {{ ownerChannel.fullname }}
-              </a>
-              <p>
-                @{{ ownerChannel.username }}
-                <span aria-hidden="true">·</span>
-                {{ ownerChannel.subscribersCount | number }}
-                {{ ownerChannel.subscribersCount === 1 ? 'subscriber' : 'subscribers' }}
-              </p>
-            </div>
-            @if (!isOwnChannel(ownerChannel)) {
-              <button
-                type="button"
-                class="subscribe-button"
-                [class.subscribed]="ownerChannel.isSubscribed"
-                [disabled]="loadingSubscription()"
-                [attr.aria-pressed]="ownerChannel.isSubscribed"
-                (click)="toggleSubscription()"
-              >
-                @if (loadingSubscription()) {
-                  Updating…
-                } @else if (ownerChannel.isSubscribed) {
-                  Subscribed
-                } @else {
-                  Subscribe
-                }
-              </button>
-            }
-          </div>
-          @if (subscriptionErrorMessage()) {
-            <p class="channel-action-error" role="alert">{{ subscriptionErrorMessage() }}</p>
-          }
-        } @else if (channelErrorMessage()) {
-          <p class="channel-action-error" role="alert">{{ channelErrorMessage() }}</p>
-        }
-        @if (currentVideo.description) {
-          <p class="description">{{ currentVideo.description }}</p>
-        }
-      </article>
-      <app-comment-thread targetType="video" [targetId]="currentVideo._id" />
+      </div>
+      @if (subscriptionErrorMessage()) {
+      <p class="channel-action-error" role="alert">{{ subscriptionErrorMessage() }}</p>
+      }
+      } @else if (channelErrorMessage()) {
+      <p class="channel-action-error" role="alert">{{ channelErrorMessage() }}</p>
+      }
+      @if (currentVideo.description) {
+      <p class="description">{{ currentVideo.description }}</p>
+      }
+    </article>
+    <app-comment-thread targetType="video" [targetId]="currentVideo._id" />
     }
   </div>
 </section>

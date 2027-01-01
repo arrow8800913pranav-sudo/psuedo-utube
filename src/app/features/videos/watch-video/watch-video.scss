@@ -112,14 +112,20 @@
 .owner-channel {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.8rem;
-  width: fit-content;
+  width: 100%;
   max-width: 100%;
   margin-top: 1.25rem;
   padding: 0.7rem 0.85rem 0.7rem 0.7rem;
   border: 1px solid #e3e7ef;
   border-radius: 1rem;
   background: #fff;
+}
+
+.avatar-channel-wrapper {
+  display: flex;
+  gap: 1rem;
 }
 
 .owner-avatar-link {

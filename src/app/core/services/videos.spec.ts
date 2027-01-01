@@ -109,12 +109,44 @@ describe('Videos', () => {
     request.flush({ data: { docs: [], page: 2, totalPages: 2, hasNextPage: false } });
   });
 
+  it('requests the authenticated user liked videos', () => {
+    service.getLikedVideos().subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/videos/liked-videos',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({ data: [] });
+  });
+
   it('requests a published video by id', () => {
     service.getPublishedVideo('video-id').subscribe();
 
     const request = httpTestingController.expectOne('http://localhost:8000/api/v1/videos/video-id');
     expect(request.request.method).toBe('GET');
     request.flush({ data: { _id: 'video-id' } });
+  });
+
+  it('adds or removes a video from the current user watch history', () => {
+    service.toggleFromWatchList('add', 'video-id').subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/videos/add/video-id',
+    );
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({});
+    request.flush({ data: { watchhistory: ['video-id'] } });
+  });
+
+  it('removes a video from the current user watch history', () => {
+    service.toggleFromWatchList('delete', 'video-id').subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://localhost:8000/api/v1/videos/delete/video-id',
+    );
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({});
+    request.flush({ data: { watchhistory: [] } });
   });
 
   it('toggles a video like', () => {

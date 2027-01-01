@@ -1,8 +1,9 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import type {
   UploadDialogData,
@@ -11,15 +12,24 @@ import type {
 import { UploadDialog } from '../../shared/components/upload-dialog/upload-dialog';
 import type { ChannelDetails } from '../../core/models/user.model';
 import type { Tweet } from '../../core/models/tweet.model';
-import type { PublishedVideo } from '../../core/models/video.model';
+import type { PublishedVideo, VideoDetails } from '../../core/models/video.model';
 import { Auth } from '../../core/services/auth';
 import { Tweets } from '../../core/services/tweets';
 import { Videos } from '../../core/services/videos';
 
+type ChannelPlaylistId = 'history' | 'liked';
+
+interface ChannelPlaylistCard {
+  id: ChannelPlaylistId;
+  title: string;
+  description: string;
+  videos: VideoDetails[];
+}
+
 @Component({
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [DatePipe, DecimalPipe, MatMenuModule, RouterLink],
   selector: 'app-channel',
-  styleUrl: './channel.scss',
+  styleUrls: ['./channel.scss', './channel-playlists.scss'],
   templateUrl: './channel.html',
 })
 export class Channel implements OnInit {
@@ -43,7 +53,41 @@ export class Channel implements OnInit {
   protected readonly hasMore = signal(false);
   protected readonly errorMessage = signal('');
   protected readonly tweetsErrorMessage = signal('');
-  protected readonly activeTab = signal<'videos' | 'tweets'>('videos');
+  protected readonly activeTab = signal<'videos' | 'tweets' | 'playlists'>('videos');
+  protected readonly watchHistory = signal<VideoDetails[]>([]);
+  protected readonly likedVideos = signal<VideoDetails[]>([]);
+  protected readonly selectedPlaylist = signal<ChannelPlaylistId | null>(null);
+  protected readonly removingHistoryVideoId = signal<string | null>(null);
+  protected readonly historyActionError = signal('');
+  protected readonly playlistCards = computed<ChannelPlaylistCard[]>(() => [
+    {
+      id: 'history',
+      title: 'History',
+      description: 'Videos you’ve watched',
+      videos: this.watchHistory(),
+    },
+    {
+      id: 'liked',
+      title: 'Liked videos',
+      description: 'Videos you’ve liked',
+      videos: this.likedVideos(),
+    },
+  ]);
+  protected readonly selectedPlaylistVideos = computed(() => {
+    const playlist = this.selectedPlaylist();
+    if (playlist === 'history') {
+      return this.watchHistory();
+    }
+    if (playlist === 'liked') {
+      return this.likedVideos();
+    }
+    return [];
+  });
+  protected readonly selectedPlaylistTitle = computed(() =>
+    this.selectedPlaylist() === 'history' ? 'History' : 'Liked videos',
+  );
+  protected readonly playlistsLoading = signal(false);
+  protected readonly playlistsErrorMessage = signal('');
   protected readonly skeletonCards = Array.from({ length: 8 }, (_, index) => index);
 
   ngOnInit(): void {
@@ -77,8 +121,50 @@ export class Channel implements OnInit {
     this.loadTweets(this.requestSequence);
   }
 
-  protected setTab(tab: 'videos' | 'tweets'): void {
+  protected setTab(tab: 'videos' | 'tweets' | 'playlists'): void {
+    if (tab === 'playlists') {
+      this.selectedPlaylist.set(null);
+      this.historyActionError.set('');
+    }
     this.activeTab.set(tab);
+  }
+
+  protected openPlaylist(playlist: ChannelPlaylistId): void {
+    this.selectedPlaylist.set(playlist);
+    this.historyActionError.set('');
+  }
+
+  protected closePlaylist(): void {
+    this.selectedPlaylist.set(null);
+    this.historyActionError.set('');
+  }
+
+  protected retryPlaylists(): void {
+    this.loadPlaylists(this.requestSequence);
+  }
+
+  protected removeFromWatchHistory(video: VideoDetails): void {
+    if (!this.isOwnChannel() || this.removingHistoryVideoId()) {
+      return;
+    }
+
+    this.removingHistoryVideoId.set(video._id);
+    this.historyActionError.set('');
+    this.videosService
+      .toggleFromWatchList('delete', video._id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.watchHistory.update((history) =>
+            history.filter((historyVideo) => historyVideo._id !== video._id),
+          );
+          this.removingHistoryVideoId.set(null);
+        },
+        error: (error: unknown) => {
+          this.historyActionError.set(this.getHistoryActionErrorMessage(error));
+          this.removingHistoryVideoId.set(null);
+        },
+      });
   }
 
   protected loadMore(): void {
@@ -183,6 +269,13 @@ export class Channel implements OnInit {
     this.videos.set([]);
     this.tweets.set([]);
     this.activeTab.set('videos');
+    this.watchHistory.set([]);
+    this.likedVideos.set([]);
+    this.selectedPlaylist.set(null);
+    this.removingHistoryVideoId.set(null);
+    this.historyActionError.set('');
+    this.playlistsLoading.set(false);
+    this.playlistsErrorMessage.set('');
     this.currentPage = 0;
     this.hasMore.set(false);
     this.loading.set(true);
@@ -197,6 +290,10 @@ export class Channel implements OnInit {
         }
 
         this.channel.set(data);
+        if (data._id === this.auth.currentUser()?._id) {
+          this.activeTab.set('playlists');
+          this.loadPlaylists(requestSequence);
+        }
         this.loadTweets(requestSequence);
         this.loadVideos(true, requestSequence);
       },
@@ -208,6 +305,50 @@ export class Channel implements OnInit {
         this.errorMessage.set(this.getErrorMessage(error));
         this.loading.set(false);
         this.tweetsLoading.set(false);
+      },
+    });
+  }
+
+  private loadPlaylists(requestSequence: number): void {
+    this.playlistsLoading.set(true);
+    this.playlistsErrorMessage.set('');
+    this.watchHistory.set([]);
+    this.likedVideos.set([]);
+    let remainingRequests = 2;
+    const finishRequest = (): void => {
+      remainingRequests -= 1;
+      if (remainingRequests === 0 && requestSequence === this.requestSequence) {
+        this.playlistsLoading.set(false);
+      }
+    };
+
+    this.auth.getWatchHistory().subscribe({
+      next: ({ data }) => {
+        if (requestSequence === this.requestSequence) {
+          this.watchHistory.set(data);
+        }
+        finishRequest();
+      },
+      error: (error: unknown) => {
+        if (requestSequence === this.requestSequence) {
+          this.playlistsErrorMessage.set(this.getErrorMessage(error));
+        }
+        finishRequest();
+      },
+    });
+
+    this.videosService.getLikedVideos().subscribe({
+      next: ({ data }) => {
+        if (requestSequence === this.requestSequence) {
+          this.likedVideos.set(data);
+        }
+        finishRequest();
+      },
+      error: (error: unknown) => {
+        if (requestSequence === this.requestSequence) {
+          this.playlistsErrorMessage.set(this.getErrorMessage(error));
+        }
+        finishRequest();
       },
     });
   }
@@ -298,5 +439,23 @@ export class Channel implements OnInit {
     }
 
     return 'We couldn’t load this channel right now. Please try again.';
+  }
+
+  private getHistoryActionErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse && error.status === 0) {
+      return 'We couldn’t connect to remove this video from your history. Try again.';
+    }
+
+    if (
+      error instanceof HttpErrorResponse &&
+      typeof error.error === 'object' &&
+      error.error !== null &&
+      'message' in error.error &&
+      typeof error.error.message === 'string'
+    ) {
+      return error.error.message;
+    }
+
+    return 'We couldn’t remove this video from your history. Please try again.';
   }
 }

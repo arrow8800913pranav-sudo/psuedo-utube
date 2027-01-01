@@ -31,6 +31,7 @@ export class WatchVideo implements OnInit {
   protected readonly videoLiked = signal<boolean | null>(null);
   protected readonly likingVideo = signal(false);
   protected readonly likeErrorMessage = signal('');
+  protected readonly watchHistoryErrorMessage = signal('');
 
   ngOnInit(): void {
     const videoId = this.route.snapshot.paramMap.get('videoId');
@@ -116,10 +117,16 @@ export class WatchVideo implements OnInit {
     this.channel.set(null);
     this.channelErrorMessage.set('');
     this.videoLiked.set(null);
+    this.watchHistoryErrorMessage.set('');
     this.videosService.getPublishedVideo(videoId).subscribe({
       next: ({ data }) => {
         this.video.set(data);
         this.loading.set(false);
+        this.videosService.toggleFromWatchList('add', videoId).subscribe({
+          error: (error: unknown) => {
+            this.watchHistoryErrorMessage.set(this.getHistoryErrorMessage(error));
+          },
+        });
         const ownerUsername = data.ownerDetails?.username;
         if (ownerUsername) {
           this.loadChannel(ownerUsername);
@@ -179,5 +186,23 @@ export class WatchVideo implements OnInit {
     }
 
     return 'Unable to update this like right now. Please try again.';
+  }
+
+  private getHistoryErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse && error.status === 0) {
+      return 'We couldn’t save this video to your watch history. Check your connection and try again.';
+    }
+
+    if (
+      error instanceof HttpErrorResponse &&
+      typeof error.error === 'object' &&
+      error.error !== null &&
+      'message' in error.error &&
+      typeof error.error.message === 'string'
+    ) {
+      return error.error.message;
+    }
+
+    return 'We couldn’t save this video to your watch history right now.';
   }
 }
