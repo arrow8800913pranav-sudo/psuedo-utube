@@ -4,6 +4,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { of } from 'rxjs';
 import type { ApiResponse } from '../../../core/models/api-response.model';
 import type { Tweet } from '../../../core/models/tweet.model';
+import { ContentChanges } from '../../../core/services/content-changes';
 import { Tweets } from '../../../core/services/tweets';
 import { Videos } from '../../../core/services/videos';
 import { UploadDialog } from './upload-dialog';
@@ -45,6 +46,7 @@ describe('UploadDialog', () => {
   });
 
   it('validates tweet text and submits trimmed content from the tweet option', () => {
+    const notifyContentChange = vi.spyOn(TestBed.inject(ContentChanges), 'notify');
     const tweetOption = fixture.nativeElement.querySelector(
       '.content-type-selector button[aria-pressed="false"]',
     ) as HTMLButtonElement;
@@ -67,6 +69,83 @@ describe('UploadDialog', () => {
     expect(createTweet).toHaveBeenCalledWith('Hello subscribers');
     expect(closeDialog).toHaveBeenCalledWith(
       expect.objectContaining({ _id: 'tweet-id', content: 'Hello subscribers' }),
+    );
+    expect(notifyContentChange).toHaveBeenCalledWith({
+      resource: 'tweet',
+      id: 'tweet-id',
+      action: 'created',
+    });
+  });
+});
+
+describe('UploadDialog video upload', () => {
+  let fixture: ComponentFixture<UploadDialog>;
+  let uploadVideo: ReturnType<typeof vi.fn>;
+  let closeDialog: ReturnType<typeof vi.fn>;
+
+  beforeEach(async () => {
+    uploadVideo = vi.fn().mockReturnValue(
+      of({
+        data: {
+          _id: 'video-id',
+          title: 'Uploaded video',
+        },
+      }),
+    );
+    closeDialog = vi.fn();
+
+    await TestBed.configureTestingModule({
+      imports: [UploadDialog],
+      providers: [
+        { provide: MatDialogRef, useValue: { close: closeDialog } },
+        { provide: MatSnackBar, useValue: { open: vi.fn() } },
+        { provide: Tweets, useValue: { createTweet: vi.fn() } },
+        { provide: Videos, useValue: { uploadVideo } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(UploadDialog);
+    fixture.detectChanges();
+  });
+
+  it('notifies the feeds after a video upload succeeds', () => {
+    const notifyContentChange = vi.spyOn(TestBed.inject(ContentChanges), 'notify');
+    const compiled = fixture.nativeElement as HTMLElement;
+    const title = compiled.querySelector<HTMLInputElement>('#video-title');
+    const description = compiled.querySelector<HTMLTextAreaElement>('#video-description');
+    const videoInput = compiled.querySelector<HTMLInputElement>('#video-file');
+    const thumbnailInput = compiled.querySelector<HTMLInputElement>('#thumbnail-file');
+    if (!title || !description || !videoInput || !thumbnailInput) {
+      throw new Error('Video upload fields were not rendered');
+    }
+
+    title.value = 'Uploaded video';
+    title.dispatchEvent(new Event('input', { bubbles: true }));
+    description.value = 'Uploaded video description';
+    description.dispatchEvent(new Event('input', { bubbles: true }));
+    Object.defineProperty(videoInput, 'files', {
+      configurable: true,
+      value: [new File(['video'], 'video.mp4', { type: 'video/mp4' })],
+    });
+    videoInput.dispatchEvent(new Event('change', { bubbles: true }));
+    Object.defineProperty(thumbnailInput, 'files', {
+      configurable: true,
+      value: [new File(['image'], 'thumbnail.png', { type: 'image/png' })],
+    });
+    thumbnailInput.dispatchEvent(new Event('change', { bubbles: true }));
+    compiled
+      .querySelector<HTMLFormElement>('form')
+      ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+
+    expect(uploadVideo).toHaveBeenCalledOnce();
+    expect(notifyContentChange).toHaveBeenCalledWith({
+      resource: 'video',
+      id: 'video-id',
+      action: 'created',
+    });
+    expect(closeDialog).toHaveBeenCalledWith(
+      expect.objectContaining({ _id: 'video-id', title: 'Uploaded video' }),
     );
   });
 });

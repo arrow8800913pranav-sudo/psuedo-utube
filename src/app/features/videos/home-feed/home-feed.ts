@@ -1,9 +1,11 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { PublishedVideo, PublishedVideoQuery } from '../../../core/models/video.model';
+import { ContentChanges } from '../../../core/services/content-changes';
 import { Videos } from '../../../core/services/videos';
 
 type VideoFeedTab = 'latest' | 'popular' | 'subscribed';
@@ -15,6 +17,8 @@ type VideoFeedTab = 'latest' | 'popular' | 'subscribed';
   templateUrl: './home-feed.html',
 })
 export class HomeFeed implements OnInit {
+  private readonly contentChanges = inject(ContentChanges);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly videosService = inject(Videos);
   private readonly pageSize = 12;
 
@@ -28,9 +32,17 @@ export class HomeFeed implements OnInit {
   protected readonly skeletonCards = Array.from({ length: 8 }, (_, index) => index);
   protected readonly searchQuery = signal('');
   private currentPage = 0;
+  private requestSequence = 0;
 
   ngOnInit(): void {
     this.loadVideos(true);
+    this.contentChanges.changes
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ resource }) => {
+        if (resource === 'video') {
+          this.loadVideos(true);
+        }
+      });
   }
 
   protected search(): void {
@@ -90,6 +102,7 @@ export class HomeFeed implements OnInit {
   }
 
   private loadVideos(reset: boolean): void {
+    const requestSequence = ++this.requestSequence;
     if (reset) {
       this.loading.set(true);
       this.videos.set([]);
@@ -115,6 +128,10 @@ export class HomeFeed implements OnInit {
 
     request.subscribe({
       next: ({ data }) => {
+        if (requestSequence !== this.requestSequence) {
+          return;
+        }
+
         this.videos.update((currentVideos) =>
           reset ? data.docs : [...currentVideos, ...data.docs],
         );
@@ -124,6 +141,10 @@ export class HomeFeed implements OnInit {
         this.loadingMore.set(false);
       },
       error: (error: unknown) => {
+        if (requestSequence !== this.requestSequence) {
+          return;
+        }
+
         this.errorMessage.set(this.getErrorMessage(error));
         this.loading.set(false);
         this.loadingMore.set(false);

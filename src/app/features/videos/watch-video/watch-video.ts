@@ -1,11 +1,13 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import type { ChannelDetails } from '../../../core/models/user.model';
 import type { VideoDetails } from '../../../core/models/video.model';
 import { CommentThread } from '../../../shared/components/comment-thread/comment-thread';
 import { Auth } from '../../../core/services/auth';
+import { ContentChanges } from '../../../core/services/content-changes';
 import { Subscriptions } from '../../../core/services/subscriptions';
 import { Videos } from '../../../core/services/videos';
 
@@ -18,6 +20,8 @@ import { Videos } from '../../../core/services/videos';
 export class WatchVideo implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(Auth);
+  private readonly contentChanges = inject(ContentChanges);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly subscriptionsService = inject(Subscriptions);
   private readonly videosService = inject(Videos);
 
@@ -44,6 +48,17 @@ export class WatchVideo implements OnInit {
     }
 
     this.loadVideo(videoId);
+    this.contentChanges.changes
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((change) => {
+        if (
+          change.resource === 'video' &&
+          change.id === videoId &&
+          change.action === 'updated'
+        ) {
+          this.loadVideo(videoId);
+        }
+      });
   }
 
   protected retry(): void {

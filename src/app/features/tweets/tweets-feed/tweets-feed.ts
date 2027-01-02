@@ -1,8 +1,10 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import type { Tweet } from '../../../core/models/tweet.model';
+import { ContentChanges } from '../../../core/services/content-changes';
 import { CommentThread } from '../../../shared/components/comment-thread/comment-thread';
 import { Tweets } from '../../../core/services/tweets';
 
@@ -15,6 +17,8 @@ type TweetFeedTab = 'latest' | 'subscribed';
   templateUrl: './tweets-feed.html',
 })
 export class TweetsFeed implements OnInit {
+  private readonly contentChanges = inject(ContentChanges);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly tweetsService = inject(Tweets);
   private readonly pageSize = 12;
   private currentPage = 0;
@@ -34,6 +38,13 @@ export class TweetsFeed implements OnInit {
 
   ngOnInit(): void {
     this.loadTweets(true);
+    this.contentChanges.changes
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ resource }) => {
+        if (resource === 'tweet') {
+          this.loadTweets(true);
+        }
+      });
   }
 
   protected setTab(tab: TweetFeedTab): void {

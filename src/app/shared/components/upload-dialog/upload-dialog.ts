@@ -18,6 +18,7 @@ import type {
   VideoUpdateInput,
   VideoUploadInput,
 } from '../../../core/models/video.model';
+import { ContentChanges } from '../../../core/services/content-changes';
 import { Tweets } from '../../../core/services/tweets';
 import { Videos } from '../../../core/services/videos';
 
@@ -48,6 +49,7 @@ export class UploadDialog {
   private readonly formBuilder = inject(FormBuilder);
   private readonly dialogRef = inject(MatDialogRef<UploadDialog>);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly contentChanges = inject(ContentChanges);
   private readonly tweetsService = inject(Tweets);
   private readonly videosService = inject(Videos);
   protected readonly dialogData = inject<UploadDialogData | null>(MAT_DIALOG_DATA, {
@@ -163,6 +165,7 @@ export class UploadDialog {
     this.uploadError.set('');
     this.videosService.deleteVideo(video._id).subscribe({
       next: () => {
+        this.contentChanges.notify({ resource: 'video', id: video._id, action: 'deleted' });
         this.snackBar.open('Your video was deleted.', 'Dismiss', {
           duration: 4500,
           horizontalPosition: 'end',
@@ -188,6 +191,7 @@ export class UploadDialog {
     this.uploadError.set('');
     this.tweetsService.deleteTweet(tweet._id).subscribe({
       next: () => {
+        this.contentChanges.notify({ resource: 'tweet', id: tweet._id, action: 'deleted' });
         this.snackBar.open('Your tweet was deleted.', 'Dismiss', {
           duration: 4500,
           horizontalPosition: 'end',
@@ -240,6 +244,7 @@ export class UploadDialog {
 
     this.videosService.updateVideo(video._id, formData).subscribe({
       next: ({ data }) => {
+        this.contentChanges.notify({ resource: 'video', id: video._id, action: 'updated' });
         this.snackBar.open('Your video was updated.', 'Dismiss', {
           duration: 4500,
           horizontalPosition: 'end',
@@ -293,6 +298,7 @@ export class UploadDialog {
     this.videosService.uploadVideo(formData).subscribe({
       next: ({ data }) => {
         this.uploading.set(false);
+        this.contentChanges.notify({ resource: 'video', id: data._id, action: 'created' });
         this.snackBar.open('Your video was uploaded.', 'Dismiss', {
           duration: 4500,
           horizontalPosition: 'end',
@@ -320,6 +326,7 @@ export class UploadDialog {
     this.tweetsService.createTweet(contentControl.value.trim()).subscribe({
       next: ({ data }) => {
         this.uploading.set(false);
+        this.contentChanges.notify({ resource: 'tweet', id: data._id, action: 'created' });
         this.snackBar.open('Your tweet was posted.', 'Dismiss', {
           duration: 4500,
           horizontalPosition: 'end',
@@ -347,6 +354,7 @@ export class UploadDialog {
     this.uploadError.set('');
     this.tweetsService.updateTweet(tweet._id, contentControl.value.trim()).subscribe({
       next: ({ data }) => {
+        this.contentChanges.notify({ resource: 'tweet', id: tweet._id, action: 'updated' });
         this.snackBar.open('Your tweet was updated.', 'Dismiss', {
           duration: 4500,
           horizontalPosition: 'end',

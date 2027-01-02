@@ -14,6 +14,7 @@ import type { ChannelDetails } from '../../core/models/user.model';
 import type { Tweet } from '../../core/models/tweet.model';
 import type { PublishedVideo, VideoDetails } from '../../core/models/video.model';
 import { Auth } from '../../core/services/auth';
+import { ContentChanges } from '../../core/services/content-changes';
 import { Tweets } from '../../core/services/tweets';
 import { Videos } from '../../core/services/videos';
 
@@ -34,6 +35,7 @@ interface ChannelPlaylistCard {
 })
 export class Channel implements OnInit {
   private readonly auth = inject(Auth);
+  private readonly contentChanges = inject(ContentChanges);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = inject(MatDialog);
   private readonly route = inject(ActivatedRoute);
@@ -91,6 +93,20 @@ export class Channel implements OnInit {
   protected readonly skeletonCards = Array.from({ length: 8 }, (_, index) => index);
 
   ngOnInit(): void {
+    this.contentChanges.changes
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ resource, action }) => {
+        if (action !== 'created' || !this.isOwnChannel()) {
+          return;
+        }
+
+        if (resource === 'tweet') {
+          this.loadTweets(this.requestSequence);
+        } else {
+          this.loadVideos(true, this.requestSequence);
+        }
+      });
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const username = params.get('username') ?? this.auth.currentUser()?.username;
       if (!username) {

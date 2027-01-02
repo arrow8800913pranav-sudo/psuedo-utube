@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
+import { ContentChanges } from '../../../core/services/content-changes';
 import { Tweets } from '../../../core/services/tweets';
 import { TweetsFeed } from './tweets-feed';
 
@@ -100,5 +101,28 @@ describe('TweetsFeed', () => {
 
     expect(likeButton?.getAttribute('aria-pressed')).toBe('false');
     expect(likeButton?.textContent).toContain('Like');
+  });
+
+  it('refreshes tweets after a tweet is updated', () => {
+    getAllTweets.mockReturnValueOnce(
+      of({
+        data: {
+          docs: [{ ...tweet, content: 'Updated creator post' }],
+          page: 1,
+          totalPages: 1,
+          hasNextPage: false,
+        },
+      }),
+    );
+
+    TestBed.inject(ContentChanges).notify({
+      resource: 'tweet',
+      id: 'tweet-id',
+      action: 'updated',
+    });
+    fixture.detectChanges();
+
+    expect(getAllTweets).toHaveBeenCalledTimes(2);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Updated creator post');
   });
 });

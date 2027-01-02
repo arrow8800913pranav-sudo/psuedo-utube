@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
+import { ContentChanges } from '../../../core/services/content-changes';
 import { Videos } from '../../../core/services/videos';
 import { HomeFeed } from './home-feed';
 
@@ -134,5 +135,43 @@ describe('HomeFeed', () => {
     });
     expect(subscribedTab?.getAttribute('aria-pressed')).toBe('true');
     expect(getPublishedVideos).toHaveBeenCalledTimes(1);
+  });
+
+  it('refreshes the video list after a video is updated', () => {
+    fixture.detectChanges();
+    const updatedVideo = {
+      _id: 'video-1',
+      title: 'Updated video title',
+      description: 'A description',
+      videoFile: { url: 'https://example.com/video.mp4' },
+      thumbnail: { url: 'https://example.com/thumbnail.jpg' },
+      duration: 125,
+      views: 42,
+      createdAt: '2026-12-29T00:00:00.000Z',
+      ownerDetails: {
+        username: 'creator',
+        avatar: { url: 'https://example.com/avatar.jpg' },
+      },
+    };
+    getPublishedVideos.mockReturnValueOnce(
+      of({
+        data: {
+          docs: [updatedVideo],
+          page: 1,
+          totalPages: 1,
+          hasNextPage: false,
+        },
+      }),
+    );
+
+    TestBed.inject(ContentChanges).notify({
+      resource: 'video',
+      id: 'video-1',
+      action: 'updated',
+    });
+    fixture.detectChanges();
+
+    expect(getPublishedVideos).toHaveBeenCalledTimes(2);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Updated video title');
   });
 });

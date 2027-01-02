@@ -6,6 +6,7 @@ import { ActivatedRoute, ParamMap } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 import type { ChannelDetails } from '../../core/models/user.model';
 import { Auth } from '../../core/services/auth';
+import { ContentChanges } from '../../core/services/content-changes';
 import { Tweets } from '../../core/services/tweets';
 import { Videos } from '../../core/services/videos';
 import { UploadDialog } from '../../shared/components/upload-dialog/upload-dialog';
@@ -160,6 +161,17 @@ describe('Channel', () => {
     expect(tabs[0].getAttribute('aria-pressed')).toBe('true');
     expect(compiled.querySelector('.video-grid')).toBeTruthy();
     expect(compiled.querySelector('.channel-tweet-card')).toBeNull();
+  });
+
+  it('reloads the owner channel lists after a tweet or video is uploaded', () => {
+    fixture.detectChanges();
+    const contentChanges = TestBed.inject(ContentChanges);
+
+    contentChanges.notify({ resource: 'tweet', id: 'new-tweet', action: 'created' });
+    contentChanges.notify({ resource: 'video', id: 'new-video', action: 'created' });
+
+    expect(getUserTweets).toHaveBeenCalledTimes(2);
+    expect(getMyChannelVideos).toHaveBeenCalledTimes(2);
   });
 
   it('shows playlist cards and opens their video lists', () => {
