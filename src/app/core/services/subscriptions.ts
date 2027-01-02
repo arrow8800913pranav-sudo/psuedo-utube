@@ -7,7 +7,7 @@ import type { ApiResponse } from '../models/api-response.model';
 @Service()
 export class Subscriptions {
   private readonly http = inject(HttpClient);
-  private readonly subscriptionsApiUrl = `${environment.LOCAL_BE_URL}/subscribe`;
+  private readonly subscriptionsApiUrl = `${environment.BE_URL}/subscribe`;
 
   toggleSubscription(channelId: string): Observable<ApiResponse<unknown>> {
     return this.http.post<ApiResponse<unknown>>(this.subscriptionsApiUrl, { channelId });

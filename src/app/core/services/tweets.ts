@@ -8,7 +8,7 @@ import type { Tweet, TweetPage, TweetQuery } from '../models/tweet.model';
 @Service()
 export class Tweets {
   private readonly http = inject(HttpClient);
-  private readonly tweetsApiUrl = `${environment.LOCAL_BE_URL}/tweets`;
+  private readonly tweetsApiUrl = `${environment.BE_URL}/tweets`;
 
   createTweet(rawContent: string): Observable<ApiResponse<Tweet>> {
     return this.http.post<ApiResponse<Tweet>>(this.tweetsApiUrl, { rawContent });

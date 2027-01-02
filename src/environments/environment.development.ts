@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  LOCAL_BE_URL: 'http://localhost:8000/api/v1',
+  BE_URL: 'https://projectbe-on1w.onrender.com/api/v1',
 };

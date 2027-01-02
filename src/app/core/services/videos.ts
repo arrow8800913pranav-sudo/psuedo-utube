@@ -13,7 +13,7 @@ import type {
 @Service()
 export class Videos {
   private readonly http = inject(HttpClient);
-  private readonly videosApiUrl = `${environment.LOCAL_BE_URL}/videos`;
+  private readonly videosApiUrl = `${environment.BE_URL}/videos`;
 
   getPublishedVideos(query: PublishedVideoQuery): Observable<ApiResponse<VideoPage>> {
     let params = new HttpParams()

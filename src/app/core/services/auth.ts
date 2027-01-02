@@ -12,7 +12,7 @@ import { SKIP_SESSION_RENEWAL } from '../interceptors/session-renewal-context';
 export class Auth {
   private readonly http = inject(HttpClient);
 
-  private readonly usersApiUrl = `${environment.LOCAL_BE_URL}/users`;
+  private readonly usersApiUrl = `${environment.BE_URL}/users`;
 
   readonly currentUser = signal<RegisteredUser | null>(null);
 

@@ -8,7 +8,7 @@ import type { CommentPage, CommentRecord, CommentTargetType } from '../models/co
 @Service()
 export class Comments {
   private readonly http = inject(HttpClient);
-  private readonly commentsApiUrl = `${environment.LOCAL_BE_URL}/comments`;
+  private readonly commentsApiUrl = `${environment.BE_URL}/comments`;
 
   getComments(
     targetType: CommentTargetType,
